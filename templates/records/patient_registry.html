@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}CMIS Master Patient Index &bull; Eswatini Patient Processing System{% endblock %}
+
+{% block content %}
+<div class="card-header-flex" style="margin-bottom: 1.25rem;">
+  <div>
+    <h2 class="section-heading">Client Management Information System (CMIS) &bull; Master Patient Index</h2>
+    <p style="font-size: 0.82rem; color: #6b7280;">Search identifying details: Patient ID, National ID, Cellphone number or Legal Name.</p>
+  </div>
+  <a href="{% url 'patient_create' %}" class="btn-primary">+ Register New Patient Record</a>
+</div>
+
+<div class="card card-paper" style="padding: 1rem; margin-bottom: 1.5rem;">
+  <form method="get" action="{% url 'patient_registry' %}" style="display: flex; gap: 0.6rem;">
+    {{ search_form.query }}
+    <button type="submit" class="btn-primary">Filter Index</button>
+    {% if query %}
+      <a href="{% url 'patient_registry' %}" class="btn-secondary" style="padding-top: 0.65rem;">Reset</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="card">
+  <table class="table-custom">
+    <thead>
+      <tr>
+        <th>CMIS PIN</th>
+        <th>Full Name</th>
+        <th>National ID</th>
+        <th>Contact Number</th>
+        <th>Gender / DOB</th>
+        <th>Area / Tinkhundla</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for patient in patients %}
+        <tr>
+          <td>
+            <strong style="font-family: monospace; color: #0d5c52;">{{ patient.cmis_number }}</strong>
+          </td>
+          <td>
+            <a href="{% url 'patient_detail' patient.pk %}" style="font-weight: 700; color: #111827; text-decoration: none;">
+              {{ patient.full_name }}
+            </a>
+          </td>
+          <td><span style="font-family: monospace; font-size: 0.85rem;">{{ patient.national_id }}</span></td>
+          <td>{{ patient.cellphone }}</td>
+          <td>
+            {{ patient.get_gender_display }}
+            {% if patient.date_of_birth %}
+              <div style="font-size: 0.72rem; color: #6b7280;">DOB: {{ patient.date_of_birth|date:"d M Y" }}</div>
+            {% endif %}
+          </td>
+          <td>{{ patient.residential_area|default:"Not Stated" }}</td>
+          <td>
+            <div style="display: flex; gap: 0.4rem;">
+              <a href="{% url 'start_visit' patient.pk %}" class="btn-primary" style="font-size: 0.72rem; padding: 0.35rem 0.6rem;">+ Intake</a>
+              <a href="{% url 'patient_detail' patient.pk %}" class="btn-secondary" style="font-size: 0.72rem; padding: 0.35rem 0.6rem;">View File</a>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="7" style="text-align: center; color: #9ca3af; padding: 2rem;">
+            No patient files located in this CMIS partition.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

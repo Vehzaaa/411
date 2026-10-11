@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Issue Investigation Chit &bull; {{ visit.patient.full_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 680px; margin: 0 auto;">
+  <div class="card card-paper">
+    <div class="card-header-flex">
+      <div>
+        <h2 class="section-heading">Issue Paper Investigation Chit</h2>
+        <p style="font-size: 0.82rem; color: #6b7280;">
+          Patient: <strong>{{ visit.patient.full_name }}</strong> &bull; Docket: <strong>{{ visit.paper_file_number|default:"-" }}</strong>
+        </p>
+      </div>
+      <span class="stamp-badge stamp-physical-chit">Physical Voucher</span>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-group">
+          <label class="form-label">Chit Tracking Number</label>
+          {{ form.chit_number }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Investigation Department</label>
+          {{ form.department }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Procedure / Test Name</label>
+        {{ form.test_requested }}
+        <small style="font-size: 0.75rem; color: #64748b; display: block; margin-top: 0.25rem;">
+          Examples: Full Blood Count (FBC), Malaria RDT, Sputum GeneXpert, Chest X-Ray, Abdominal Ultrasound.
+        </small>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-group">
+          <label class="form-label">Requesting Role</label>
+          {{ form.ordered_by_role }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ordering Clinician / Nurse</label>
+          {{ form.ordering_person }}
+        </div>
+      </div>
+
+      <div class="form-group" style="background: #fffbeb; border: 1px solid #fde68a; padding: 0.85rem; border-radius: 6px;">
+        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; cursor: pointer;">
+          {{ form.patient_carries_manually }}
+          <span style="font-weight: 700; color: #92400e;">
+            Physical Paper Chit is handed to the Patient to carry to the Laboratory/Scan service
+          </span>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">External Transfer Facility (Optional)</label>
+        {{ form.external_transfer_facility }}
+        <small style="font-size: 0.75rem; color: #64748b; display: block; margin-top: 0.25rem;">
+          Leave empty if internal. Specify if results must be sent to another clinic/hospital.
+        </small>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem;">
+        <a href="{% url 'visit_detail' visit.pk %}" class="btn-secondary">&larr; Return to Docket</a>
+        <button type="submit" class="btn-primary">Print &amp; Hand Chit to Patient &rarr;</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

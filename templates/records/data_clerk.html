@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}Data Clerk Portal &bull; Downtime &amp; SID-HMIS Sync{% endblock %}
+
+{% block content %}
+<div class="card-header-flex" style="margin-bottom: 1.25rem;">
+  <div>
+    <h2 class="section-heading">Data Clerk Portal &bull; CMIS Downtime &amp; SID-HMIS Electronic Sync</h2>
+    <p style="font-size: 0.82rem; color: #6b7280;">
+      Captures paper-based records created during network outages or paper-heavy units (Maternity, Inpatient) into the electronic databases.
+    </p>
+  </div>
+  <span class="stamp-badge stamp-danger">Ministry of Health SID-HMIS</span>
+</div>
+
+<div class="asymmetric-grid">
+  <div>
+    <div class="card card-paper">
+      <div class="card-header-flex">
+        <h3 class="section-heading" style="font-size: 1.05rem;">Log Paper Batch for Electronic Entry</h3>
+        <span class="stamp-badge stamp-physical-chit">Physical Register Entry</span>
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="create_batch" value="1">
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label">Paper Batch Reference Number</label>
+            {{ form.batch_reference }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Data Clerk Name</label>
+            {{ form.clerk_name }}
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label">Originating Clinical Unit</label>
+            {{ form.unit_origin }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Electronic Destination System</label>
+            {{ form.target_module }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Patient Identifier / Name Recorded on Paper</label>
+          {{ form.patient_name_or_id }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Summary of Paper Clinical Data to Synchronize</label>
+          {{ form.paper_details_summary }}
+        </div>
+
+        <div class="form-group" style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 0.85rem; border-radius: 6px;">
+          <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; cursor: pointer;">
+            {{ form.network_restored }}
+            <span style="font-weight: 600; color: #0d5c52;">
+              Network connectivity confirmed restored (Ready to post into electronic module)
+            </span>
+          </label>
+        </div>
+
+        <div style="text-align: right; margin-top: 1.25rem;">
+          <button type="submit" class="btn-primary">Register Paper Batch &rarr;</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header-flex">
+        <h3 class="section-heading" style="font-size: 1.05rem;">Pending Downtime &amp; Ward Paper Backlog</h3>
+        <span class="stamp-badge stamp-danger">{{ pending_downtime|length }} Batches Awaiting</span>
+      </div>
+
+      <table class="table-custom">
+        <thead>
+          <tr>
+            <th>Batch Ref</th>
+            <th>Source Unit</th>
+            <th>Target Module</th>
+            <th>Patient Reference</th>
+            <th>Network Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in pending_downtime %}
+            <tr>
+              <td><strong style="font-family: monospace; color: #b45309;">{{ item.batch_reference }}</strong></td>
+              <td>{{ item.get_unit_origin_display }}</td>
+              <td>
+                <span class="stamp-badge {% if item.target_module == 'CMIS_CORE' %}stamp-cmis{% else %}stamp-ready{% endif %}" style="font-size: 0.68rem;">
+                  {{ item.get_target_module_display }}
+                </span>
+              </td>
+              <td>
+                <strong>{{ item.patient_name_or_id }}</strong>
+                <div style="font-size: 0.72rem; color: #64748b;">Clerk: {{ item.clerk_name }}</div>
+              </td>
+              <td>
+                {% if item.network_restored %}
+                  <span class="stamp-badge stamp-ready" style="font-size: 0.65rem;">Online</span>
+                {% else %}
+                  <span class="stamp-badge stamp-danger" style="font-size: 0.65rem;">Downtime</span>
+                {% endif %}
+              </td>
+              <td>
+                <form method="post" style="display: inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="sync_item" value="1">
+                  <input type="hidden" name="item_id" value="{{ item.id }}">
+                  <button type="submit" class="btn-primary" style="font-size: 0.72rem; padding: 0.35rem 0.6rem;">
+                    Sync to Database
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" style="text-align: center; color: #9ca3af; padding: 1.5rem;">
+                All paper downtime forms and ward records have been synchronized!
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <div class="card card-paper">
+      <div class="card-header-flex">
+        <h3 class="section-heading" style="font-size: 0.98rem;">Recently Transferred Batches</h3>
+        <span class="stamp-badge stamp-ready">Synchronized</span>
+      </div>
+
+      {% for item in synced_records %}
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 5px; padding: 0.65rem; margin-bottom: 0.6rem; font-size: 0.8rem;">
+          <div style="display: flex; justify-content: space-between;">
+            <strong style="color: #0d5c52;">{{ item.batch_reference }}</strong>
+            <span style="font-size: 0.72rem; color: #64748b;">{{ item.processed_at|date:"d M, H:i" }}</span>
+          </div>
+          <div style="font-size: 0.75rem; color: #374151; margin-top: 0.2rem;">
+            {{ item.patient_name_or_id }} &bull; Target: {{ item.get_target_module_display }}
+          </div>
+          <p style="font-size: 0.73rem; color: #64748b; margin-top: 0.25rem;">{{ item.paper_details_summary }}</p>
+        </div>
+      {% empty %}
+        <p style="font-size: 0.8rem; color: #9ca3af;">No completed electronic sync batches.</p>
+      {% endfor %}
+    </div>
+
+    <div class="student-notes-tape">
+      <strong>Process Note from Document:</strong> In Eswatini health facilities, during periods of network downtime, health workers use physical downtime forms. When connectivity is restored, Data Clerks transcribe these records into CMIS and the MOH Portal SID-HMIS modules.
+    </div>
+  </div>
+</div>
+{% endblock %}

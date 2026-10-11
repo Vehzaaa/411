@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Initiate Clinic Visit &bull; {{ patient.full_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 650px; margin: 0 auto;">
+  <div class="card card-paper">
+    <div class="card-header-flex">
+      <div>
+        <h2 class="section-heading">Initiate Healthcare Facility Visit</h2>
+        <p style="font-size: 0.8rem; color: #6b7280;">Patient: <strong>{{ patient.full_name }}</strong> ({{ patient.cmis_number }})</p>
+      </div>
+      <span class="stamp-badge stamp-physical-chit">Physical Docket Opening</span>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label">Healthcare Department / Clinical Unit</label>
+        {{ form.unit }}
+        <small style="font-size: 0.75rem; color: #64748b; display: block; margin-top: 0.25rem;">
+          Select OPD, Maternity Unit, General Inpatient, or Casualty.
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Clinical Workflow Pathway</label>
+        {{ form.pathway }}
+        <small style="font-size: 0.75rem; color: #64748b; display: block; margin-top: 0.25rem;">
+          In some departments the nurse performs initial triage &amp; tests first; in others the doctor is consulted directly.
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Physical Paper Folder / Card Reference Number</label>
+        {{ form.paper_file_number }}
+        <small style="font-size: 0.75rem; color: #64748b; display: block; margin-top: 0.25rem;">
+          Stamped number on the physical Manila folder given to the patient.
+        </small>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem;">
+        <a href="{% url 'patient_detail' patient.pk %}" class="btn-secondary">&larr; Cancel</a>
+        <button type="submit" class="btn-primary">Generate Visit Docket &rarr;</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

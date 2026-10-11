@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Nurse Assessment &bull; Triage Vitals &bull; {{ visit.patient.full_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 760px; margin: 0 auto;">
+  <div class="card card-paper">
+    <div class="card-header-flex">
+      <div>
+        <h2 class="section-heading">Nurse Assessment &bull; Paper Vitals Slip</h2>
+        <p style="font-size: 0.82rem; color: #6b7280;">
+          Patient: <strong>{{ visit.patient.full_name }}</strong> ({{ visit.patient.cmis_number }}) &bull; Unit: <strong>{{ visit.get_unit_display }}</strong>
+        </p>
+      </div>
+      <span class="stamp-badge stamp-danger">Nurse Triage</span>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+
+      <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 1rem;">
+        <div class="form-group">
+          <label class="form-label">Nurse / Triage Officer Name</label>
+          {{ form.nurse_name }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Paper Vitals Sheet Serial</label>
+          {{ form.paper_form_sheet_id }}
+        </div>
+      </div>
+
+      <div style="background: #ffffff; border: 1px solid #dcd4be; border-radius: 6px; padding: 1rem; margin-bottom: 1.25rem;">
+        <div style="font-weight: 700; font-size: 0.85rem; color: #0d5c52; margin-bottom: 0.85rem; text-transform: uppercase;">
+          Physiological Vital Measurements (Paper Entry)
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.8rem;">
+          <div class="form-group">
+            <label class="form-label">Systolic BP (mmHg)</label>
+            {{ form.systolic_bp }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Diastolic BP (mmHg)</label>
+            {{ form.diastolic_bp }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Pulse (bpm)</label>
+            {{ form.pulse_rate }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Temp (&deg;C)</label>
+            {{ form.temperature_celsius }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Weight (kg)</label>
+            {{ form.weight_kg }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Resp Rate</label>
+            {{ form.respiratory_rate }}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Nurse Clinical Observations &amp; Complaints</label>
+        {{ form.observations }}
+      </div>
+
+      <div class="form-group" style="background: #fdfbf7; border: 1px solid #e5e7eb; padding: 0.85rem; border-radius: 6px;">
+        <label class="form-label" style="margin-bottom: 0.4rem;">Next Stage According to Unit Rules:</label>
+        <div style="display: flex; gap: 1.5rem; font-size: 0.85rem;">
+          <label style="cursor: pointer;">
+            <input type="radio" name="next_action" value="investigation" checked> Route to Lab / Scan Investigations
+          </label>
+          <label style="cursor: pointer;">
+            <input type="radio" name="next_action" value="doctor"> Send Directly to Doctor Consultation
+          </label>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem;">
+        <a href="{% url 'visit_detail' visit.pk %}" class="btn-secondary">&larr; Back to Docket</a>
+        <button type="submit" class="btn-primary">Stamp Vitals &amp; Route Patient &rarr;</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Pharmacy Dispensing Queue &bull; Eswatini Clinic{% endblock %}
+
+{% block content %}
+<div class="card-header-flex" style="margin-bottom: 1.25rem;">
+  <div>
+    <h2 class="section-heading">Pharmacy Dispensing Counter</h2>
+    <p style="font-size: 0.82rem; color: #6b7280;">
+      Pharmacist receives paper prescription carried by patient, verifies medication, and issues drugs.
+    </p>
+  </div>
+  <span class="stamp-badge stamp-cmis">Pharmacy Desk</span>
+</div>
+
+<div class="asymmetric-grid">
+  <div>
+    <div class="card card-paper">
+      <div class="card-header-flex">
+        <h3 class="section-heading" style="font-size: 1.05rem;">Patients in Waiting Bay with Paper Prescriptions</h3>
+        <span class="stamp-badge stamp-danger">{{ pending_visits|length }} Waiting</span>
+      </div>
+
+      {% for visit in pending_visits %}
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 1rem; margin-bottom: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+              <strong style="font-size: 1rem; color: #0d5c52;">{{ visit.patient.full_name }}</strong>
+              <div style="font-size: 0.78rem; color: #64748b;">
+                PIN: {{ visit.patient.cmis_number }} &bull; Docket: <strong>{{ visit.paper_file_number|default:"-" }}</strong> &bull; Unit: {{ visit.get_unit_display }}
+              </div>
+            </div>
+            <span class="stamp-badge stamp-physical-chit">Carrying Prescription</span>
+          </div>
+
+          {% if visit.doctor_review %}
+            <div style="background: #fffbeb; border: 1px dashed #f59e0b; border-radius: 4px; padding: 0.75rem; margin: 0.85rem 0;">
+              <div style="font-size: 0.75rem; color: #92400e; font-weight: 700; text-transform: uppercase;">
+                Doctor's Handwritten Prescription (Dr. {{ visit.doctor_review.doctor_name }})
+              </div>
+              <div style="font-size: 0.8rem; color: #451a03; margin-top: 0.2rem;">Diagnosis: {{ visit.doctor_review.working_diagnosis }}</div>
+              <pre style="font-family: inherit; font-size: 0.85rem; color: #78350f; white-space: pre-wrap; margin-top: 0.4rem;">{{ visit.doctor_review.paper_prescription_written }}</pre>
+            </div>
+          {% endif %}
+
+          <form method="post" style="margin-top: 0.75rem; background: #f8fafc; padding: 0.85rem; border-radius: 5px; border: 1px solid #e2e8f0;">
+            {% csrf_token %}
+            <input type="hidden" name="visit_id" value="{{ visit.id }}">
+
+            <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 0.8rem; margin-bottom: 0.75rem;">
+              <div>
+                <label class="form-label" style="font-size: 0.78rem;">Dispensing Pharmacist Name</label>
+                <input type="text" name="pharmacist_name" class="form-input" placeholder="Pharmacist Initials" required>
+              </div>
+              <div>
+                <label class="form-label" style="font-size: 0.78rem;">Dispense Verification Note</label>
+                <input type="text" name="dispense_notes" class="form-input" placeholder="e.g. 5-day course supplied, patient counselled">
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 0.76rem; color: #15803d; font-weight: 600;">
+                &#10003; Paper prescription verified with patient
+              </span>
+              <button type="submit" class="btn-primary" style="font-size: 0.8rem;">
+                Dispense Drugs &amp; Discharge Patient &rarr;
+              </button>
+            </div>
+          </form>
+        </div>
+      {% empty %}
+        <div style="text-align: center; padding: 2rem; color: #9ca3af;">
+          No patients currently waiting at the pharmacy counter.
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div>
+    <div class="card card-paper">
+      <div class="card-header-flex">
+        <h3 class="section-heading" style="font-size: 0.98rem;">Recent Pharmacy Dispenses</h3>
+        <span class="stamp-badge stamp-ready">Completed</span>
+      </div>
+
+      {% for item in dispensed_history %}
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 5px; padding: 0.65rem; margin-bottom: 0.6rem; font-size: 0.8rem;">
+          <div style="display: flex; justify-content: space-between;">
+            <strong>{{ item.visit.patient.full_name }}</strong>
+            <span style="font-size: 0.72rem; color: #64748b;">{{ item.timestamp|date:"H:i" }}</span>
+          </div>
+          <div style="font-size: 0.74rem; color: #475569; margin-top: 0.2rem;">
+            Dispensed by: {{ item.pharmacist_name }}
+          </div>
+          <div style="font-size: 0.76rem; color: #166534; margin-top: 0.25rem;">
+            {{ item.notes|default:"Medication handed to patient." }}
+          </div>
+        </div>
+      {% empty %}
+        <p style="font-size: 0.8rem; color: #9ca3af;">No recent dispenses recorded.</p>
+      {% endfor %}
+    </div>
+
+    <div class="student-notes-tape">
+      <strong>Scope Note (6-Day Student Build):</strong> Pharmacy dispensing tracks the physical prescription paper handoff and visit completion. Direct pharmaceutical inventory balance deducts and MOH Central Medical Stores sync will be added in Phase 2.
+    </div>
+  </div>
+</div>
+{% endblock %}

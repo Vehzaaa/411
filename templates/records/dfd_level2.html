@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}Level 2 Data Flow Diagram &bull; Patient Processing System{% endblock %}
+
+{% block content %}
+<div class="card-header-flex" style="margin-bottom: 1.25rem;">
+  <div>
+    <h2 class="section-heading">Level 2 Data Flow Diagram (DFD) &bull; Process Decomposition</h2>
+    <p style="font-size: 0.82rem; color: #6b7280;">
+      Decomposition of Process 2.0 (Patient Processing) across Eswatini healthcare organizations and physical paper chits.
+    </p>
+  </div>
+  <span class="stamp-badge stamp-cmis">System Analysis Specification</span>
+</div>
+
+<div class="card card-paper" style="margin-bottom: 1.5rem;">
+  <h3 class="section-heading" style="font-size: 1.1rem; margin-bottom: 0.75rem;">1.3 Level 2 Data Flow Diagram Architecture</h3>
+  <p style="font-size: 0.85rem; color: #4b5563; margin-bottom: 1rem;">
+    The diagram below models the transformation of patient data, physical paper forms, and electronic transactions between healthcare professionals and external entities.
+  </p>
+
+  <div style="background: #ffffff; border: 1px solid #dcd4be; border-radius: 8px; padding: 1.5rem; overflow-x: auto;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem;">
+
+      <div class="dfd-process-box">
+        <div class="dfd-process-id">Process 2.1</div>
+        <h4 style="font-size: 0.95rem; color: #0d5c52; margin-bottom: 0.4rem;">Patient Identification &amp; CMIS Query</h4>
+        <div style="font-size: 0.78rem; color: #475569; margin-bottom: 0.6rem;">
+          <strong>Inputs:</strong> Patient ID, National ID, Phone, Name from Patient Entity.<br>
+          <strong>Output:</strong> Verified CMIS record or New Patient Registration.
+        </div>
+        <div class="dfd-store-box">Stores: D1 [CMIS Master Registry]</div>
+      </div>
+
+      <div class="dfd-process-box">
+        <div class="dfd-process-id">Process 2.2</div>
+        <h4 style="font-size: 0.95rem; color: #0d5c52; margin-bottom: 0.4rem;">Triage Assessment &amp; Vital Signs</h4>
+        <div style="font-size: 0.78rem; color: #475569; margin-bottom: 0.6rem;">
+          <strong>Inputs:</strong> Physiological signs recorded by Nurse.<br>
+          <strong>Output:</strong> Paper vitals slip placed inside patient file folder.
+        </div>
+        <div class="dfd-store-box">Stores: D2 [Physical Patient Folder / Vitals Slip]</div>
+      </div>
+
+      <div class="dfd-process-box">
+        <div class="dfd-process-id">Process 2.3</div>
+        <h4 style="font-size: 0.95rem; color: #0d5c52; margin-bottom: 0.4rem;">Issue Investigation Request (Lab/Scan)</h4>
+        <div style="font-size: 0.78rem; color: #475569; margin-bottom: 0.6rem;">
+          <strong>Inputs:</strong> Test ordered by Nurse or Doctor.<br>
+          <strong>Output:</strong> Physical Investigation Chit handed to Patient.
+        </div>
+        <div class="dfd-store-box">Stores: D3 [Paper Investigation Voucher / Chit]</div>
+      </div>
+
+      <div class="dfd-process-box">
+        <div class="dfd-process-id">Process 2.4</div>
+        <h4 style="font-size: 0.95rem; color: #0d5c52; margin-bottom: 0.4rem;">Perform Test &amp; Issue Physical Results</h4>
+        <div style="font-size: 0.78rem; color: #475569; margin-bottom: 0.6rem;">
+          <strong>Inputs:</strong> Specimen / Scan procedure performed by Tech.<br>
+          <strong>Output:</strong> Paper result report collected by Patient or sent to clinic.
+        </div>
+        <div class="dfd-store-box">Stores: D3 [Paper Investigation Voucher / Chit]</div>
+      </div>
+
+      <div class="dfd-process-box">
+        <div class="dfd-process-id">Process 2.5</div>
+        <h4 style="font-size: 0.95rem; color: #0d5c52; margin-bottom: 0.4rem;">Doctor Review &amp; Prescribe Treatment</h4>
+        <div style="font-size: 0.78rem; color: #475569; margin-bottom: 0.6rem;">
+          <strong>Inputs:</strong> Vitals slip, investigation findings, clinical exam.<br>
+          <strong>Output:</strong> Working diagnosis &amp; paper prescription slip.
+        </div>
+        <div class="dfd-store-box">Stores: D4 [Paper Prescription Slip]</div>
+      </div>
+
+      <div class="dfd-process-box">
+        <div class="dfd-process-id">Process 2.6</div>
+        <h4 style="font-size: 0.95rem; color: #0d5c52; margin-bottom: 0.4rem;">Verify &amp; Dispense Medication</h4>
+        <div style="font-size: 0.78rem; color: #475569; margin-bottom: 0.6rem;">
+          <strong>Inputs:</strong> Paper prescription handed by Patient to Pharmacist.<br>
+          <strong>Output:</strong> Dispensed medication &amp; signed voucher.
+        </div>
+        <div class="dfd-store-box">Stores: D4 [Paper Prescription Slip]</div>
+      </div>
+
+      <div class="dfd-process-box" style="border-color: #b45309;">
+        <div class="dfd-process-id" style="background: #b45309;">Process 2.7</div>
+        <h4 style="font-size: 0.95rem; color: #92400e; margin-bottom: 0.4rem;">Downtime Transcription &amp; SID-HMIS Entry</h4>
+        <div style="font-size: 0.78rem; color: #475569; margin-bottom: 0.6rem;">
+          <strong>Inputs:</strong> CMIS downtime paper forms, Maternity &amp; Inpatient registers.<br>
+          <strong>Output:</strong> Batch entry into CMIS modules &amp; MOH SID-HMIS Portal.
+        </div>
+        <div class="dfd-store-box" style="background: #fee2e2; border-color: #991b1b;">
+          Stores: D1 [CMIS Database] &bull; D5 [MOH SID-HMIS Portal]
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="asymmetric-grid">
+  <div>
+    <div class="card">
+      <h3 class="section-heading" style="margin-bottom: 0.8rem;">Data Flow Dictionary (Key Information Flows)</h3>
+      <table class="table-custom">
+        <thead>
+          <tr>
+            <th>Data Flow</th>
+            <th>Source</th>
+            <th>Destination</th>
+            <th>Medium</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Patient Identifying Info</strong></td>
+            <td>Patient</td>
+            <td>Process 2.1 (CMIS Search)</td>
+            <td>Verbal / National ID Card</td>
+          </tr>
+          <tr>
+            <td><strong>Vital Signs &amp; Triage Form</strong></td>
+            <td>Process 2.2 (Nurse)</td>
+            <td>Patient File Folder</td>
+            <td>Paper Triage Slip</td>
+          </tr>
+          <tr>
+            <td><strong>Investigation Request Chit</strong></td>
+            <td>Process 2.3 (Nurse/Doctor)</td>
+            <td>Process 2.4 (Lab/Scan)</td>
+            <td>Physical Paper Slip Carried by Patient</td>
+          </tr>
+          <tr>
+            <td><strong>Investigation Results Report</strong></td>
+            <td>Process 2.4 (Lab/Scan)</td>
+            <td>Process 2.5 (Doctor)</td>
+            <td>Paper Report Carried by Patient</td>
+          </tr>
+          <tr>
+            <td><strong>Paper Prescription</strong></td>
+            <td>Process 2.5 (Doctor)</td>
+            <td>Process 2.6 (Pharmacist)</td>
+            <td>Handwritten Prescription Carried by Patient</td>
+          </tr>
+          <tr>
+            <td><strong>Downtime &amp; Ward Register Forms</strong></td>
+            <td>Maternity / Inpatient / OPD</td>
+            <td>Process 2.7 (Data Clerk)</td>
+            <td>Physical CMIS Downtime Forms &amp; Books</td>
+          </tr>
+          <tr>
+            <td><strong>SID-HMIS Electronic Record</strong></td>
+            <td>Process 2.7 (Data Clerk)</td>
+            <td>MOH SID-HMIS Portal</td>
+            <td>Electronic HTTPS Submission</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <div class="card card-paper">
+      <h3 class="section-heading" style="font-size: 1rem; margin-bottom: 0.6rem;">Participating External Entities</h3>
+      <ul style="font-size: 0.82rem; color: #374151; list-style: square; padding-left: 1.25rem; line-height: 1.7;">
+        <li><strong>Patient:</strong> Acts as primary physical transit courier of paper slips and reports.</li>
+        <li><strong>Nurse:</strong> Conducts initial triage vitals and determines required tests in nurse-first units.</li>
+        <li><strong>Doctor:</strong> Synthesizes vitals and test results, generates diagnosis and prescription.</li>
+        <li><strong>Laboratory Technician:</strong> Processes biological specimens and prints physical results.</li>
+        <li><strong>Radiology Personnel:</strong> Executes imaging procedures and produces scan reports.</li>
+        <li><strong>Pharmacist:</strong> Verifies doctor's handwritten paper prescription and dispenses drugs.</li>
+        <li><strong>Data Clerk:</strong> Bridges paper and electronic systems during downtime and across maternity/inpatient units.</li>
+      </ul>
+
+      <div class="student-notes-tape">
+        <strong>Academic Rationale:</strong> Modeled directly from Section 1.0 - 1.2 of the analysis document. The Level 2 DFD emphasizes how paper vouchers bridge the gap between autonomous healthcare units.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

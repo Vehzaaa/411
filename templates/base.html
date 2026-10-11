@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Patient Processing System - Eswatini Clinic Flow{% endblock %}</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+  <div class="top-system-stripe">
+    <div class="system-title-tag">
+      <span class="live-dot"></span>
+      Kingdom of Eswatini &bull; Ministry of Health &bull; CMIS Gateway (Prototype v0.6)
+    </div>
+    <div class="connection-status">
+      CMIS Status: OPERATIONAL (Simulated Fibre Link) &bull; Fallback: Paper Vouchers
+    </div>
+  </div>
+
+  <header class="main-navbar">
+    <a href="{% url 'dashboard' %}" class="brand-wrap">
+      <div class="emblem-box">SZ</div>
+      <div class="brand-names">
+        <h1>Patient Processing System</h1>
+        <p>Inter-Organizational Clinical & Paper Chit Tracker</p>
+      </div>
+    </a>
+
+    <nav>
+      <ul class="nav-links">
+        <li><a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active-link{% endif %}">Dashboard</a></li>
+        <li><a href="{% url 'patient_registry' %}" class="{% if request.resolver_match.url_name == 'patient_registry' or request.resolver_match.url_name == 'patient_create' or request.resolver_match.url_name == 'patient_detail' %}active-link{% endif %}">CMIS Registry</a></li>
+        <li><a href="{% url 'investigation_desk' %}" class="{% if request.resolver_match.url_name == 'investigation_desk' or request.resolver_match.url_name == 'update_chit' %}active-link{% endif %}">Lab &amp; Scan Desk</a></li>
+        <li><a href="{% url 'pharmacy_queue' %}" class="{% if request.resolver_match.url_name == 'pharmacy_queue' %}active-link{% endif %}">Pharmacy Desk</a></li>
+        <li>
+          <a href="{% url 'data_clerk_portal' %}" class="{% if request.resolver_match.url_name == 'data_clerk_portal' %}active-link{% endif %}">
+            Data Clerk Sync
+            <span class="nav-pill-badge">SID-HMIS</span>
+          </a>
+        </li>
+        <li><a href="{% url 'dfd_level2' %}" class="{% if request.resolver_match.url_name == 'dfd_level2' %}active-link{% endif %}">Level 2 DFD</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="student-context-bar">
+    <div>
+      <strong>Student Note (Day 5/6 Build):</strong> Triage, Lab/Scan Chits and Downtime MOH Transfers are interactive. Pharmacy is running on paper verification stub.
+    </div>
+    <div>
+      <span class="stamp-badge stamp-physical-chit">Physical Slip Carrier: Patient</span>
+    </div>
+  </div>
+
+  <main class="content-container">
+    {% block content %}
+    {% endblock %}
+  </main>
+
+</body>
+</html>
