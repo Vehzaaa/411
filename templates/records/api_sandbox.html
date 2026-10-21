@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+
+{% block title %}REST API Sandbox &bull; Eswatini Revenue System{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h2 class="page-title">REST API Live Sandbox &amp; Documentation</h2>
+    <p class="page-subtext">
+      Interactive testing console for the 6 core REST API routes defined in the System Architecture Diagram.
+    </p>
+  </div>
+  <a href="{% url 'dfd_level2' %}" class="btn btn-secondary">
+    View REST Architecture Diagram
+  </a>
+</div>
+
+<div class="two-col-grid">
+  <div>
+    <div class="panel-card">
+      <div class="panel-header">
+        <h3 class="panel-title">REST API Endpoints</h3>
+      </div>
+      <div class="panel-body">
+        
+        <div class="api-route-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span class="api-method-badge api-method-get">GET</span>
+              <span class="api-path-code">/api/auth/</span>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="executeApiCall('GET', '/api/auth/')">
+              Test Live
+            </button>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--sz-slate-600);">
+            Inspect current session, user role, active branch, and available system endpoints.
+          </p>
+        </div>
+
+        <div class="api-route-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span class="api-method-badge api-method-get">GET</span>
+              <span class="api-path-code">/api/services/</span>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="executeApiCall('GET', '/api/services/')">
+              Test Live
+            </button>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--sz-slate-600);">
+            Query D1 Service Catalogue with statutory fees, item codes, and turnaround times.
+          </p>
+        </div>
+
+        <div class="api-route-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span class="api-method-badge api-method-post">POST</span>
+              <span class="api-path-code">/api/payments/process/</span>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="executeProcessPaymentDemo()">
+              Test Live
+            </button>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--sz-slate-600);">
+            Execute Process 2.0 (Collect &amp; Process Payment), validate obligation, and generate receipt.
+          </p>
+        </div>
+
+        <div class="api-route-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span class="api-method-badge api-method-get">GET</span>
+              <span class="api-path-code">/api/transactions/</span>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="executeApiCall('GET', '/api/transactions/')">
+              Test Live
+            </button>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--sz-slate-600);">
+            Query D1 Payment Transactions store across all 16 EPTC post offices.
+          </p>
+        </div>
+
+        <div class="api-route-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span class="api-method-badge api-method-get">GET</span>
+              <span class="api-path-code">/api/reports/</span>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="executeApiCall('GET', '/api/reports/')">
+              Test Live
+            </button>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--sz-slate-600);">
+            Aggregate statutory revenue totals, line ministry breakdown, and ERS reconciliation metrics.
+          </p>
+        </div>
+
+        <div class="api-route-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span class="api-method-badge api-method-get">GET</span>
+              <span class="api-path-code">/api/admin/</span>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="executeApiCall('GET', '/api/admin/')">
+              Test Live
+            </button>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--sz-slate-600);">
+            ERS revenue administration status, pending batches, and General Account settlements.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel-card" style="position: sticky; top: 85px;">
+      <div class="panel-header">
+        <h3 class="panel-title">Response Viewer</h3>
+        <span id="response_status_badge" class="badge-tag badge-method">Status: Idle</span>
+      </div>
+      <div class="panel-body">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <span id="active_endpoint_label" style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--sz-slate-500);">
+            Click "Test Live" on any route
+          </span>
+          <span id="response_time_label" style="font-size: 0.72rem; color: var(--sz-slate-400);"></span>
+        </div>
+        <pre id="api_response_output" class="code-display-block" style="min-height: 400px; max-height: 600px;">
+// Response JSON will appear here...
+        </pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function getCsrfToken() {
+  const cookieValue = document.cookie.split('; ').find(row => row.startsWith('csrftoken='));
+  return cookieValue ? cookieValue.split('=')[1] : '';
+}
+
+function executeApiCall(method, url, payload = null) {
+  const outputEl = document.getElementById('api_response_output');
+  const statusBadge = document.getElementById('response_status_badge');
+  const endpointLabel = document.getElementById('active_endpoint_label');
+  const timeLabel = document.getElementById('response_time_label');
+
+  outputEl.textContent = 'Sending request to ' + url + '...';
+  statusBadge.className = 'badge-tag badge-pending';
+  statusBadge.textContent = 'Fetching...';
+  endpointLabel.textContent = method + ' ' + url;
+
+  const startTime = performance.now();
+  const options = {
+    method: method,
+    headers: {
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+      'X-CSRFToken': getCsrfToken()
+    }
+  };
+  if (payload) {
+    options.body = JSON.stringify(payload);
+  }
+
+  fetch(url, options)
+    .then(async response => {
+      const duration = (performance.now() - startTime).toFixed(0);
+      timeLabel.textContent = duration + ' ms';
+      const data = await response.json();
+      outputEl.textContent = JSON.stringify(data, null, 2);
+
+      if (response.ok) {
+        statusBadge.className = 'badge-tag badge-paid';
+        statusBadge.textContent = 'HTTP ' + response.status;
+      } else {
+        statusBadge.className = 'badge-tag badge-pending';
+        statusBadge.textContent = 'HTTP ' + response.status;
+      }
+    })
+    .catch(error => {
+      outputEl.textContent = 'Network Error: ' + error.message;
+      statusBadge.className = 'badge-tag badge-pending';
+      statusBadge.textContent = 'Error';
+    });
+}
+
+function executeProcessPaymentDemo() {
+  const samplePayload = {
+    branch_id: 1,
+    service_id: 1,
+    payer_name: "Themba Dlamini",
+    payer_id_type: "NATIONAL_ID",
+    payer_id_number: "9901015100099",
+    payer_phone: "+268 7612 0000",
+    payment_method: "MOMO",
+    payer_payment_token: "MOMO-76120000",
+    amount_tendered: "500.00",
+    teller_username: "eptc.teller",
+    teller_name: "Nomsa Dlamini (EPTC Mbabane)"
+  };
+  executeApiCall('POST', '/api/payments/process/', samplePayload);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+
+{% block title %}EPTC Post Office Counter POS &bull; Revenue Collection{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h2 class="page-title">EPTC Post Office Counter POS Terminal</h2>
+    <p class="page-subtext">
+      Process 1.0 (Capture Request &amp; Obligation) &bull; Process 2.0 (Collect &amp; Process Payment)
+    </p>
+  </div>
+  <a href="{% url 'citizen_portal' %}" class="btn btn-secondary">
+    Look up PRN / Receipt
+  </a>
+</div>
+
+<div class="two-col-grid">
+  <div>
+    <div class="panel-card">
+      <div class="panel-header">
+        <h3 class="panel-title">Counter Payment Processing Form</h3>
+        <span class="badge-tag badge-reconciled">EPTC Cashier POS</span>
+      </div>
+      <div class="panel-body">
+        <form method="post" action="{% url 'post_office_counter' %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="process_payment">
+
+          <div class="form-group">
+            <label class="form-label" for="id_branch_id">1. EPTC Post Office Collection Hub</label>
+            <select name="branch_id" id="id_branch_id" class="form-control" required>
+              {% for b in branches %}
+              <option value="{{ b.id }}">
+                {{ b.name }} ({{ b.get_region_display }}) - Workstations: {{ b.teller_workstations }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="id_prn">Existing payment reference (optional)</label>
+            <input type="text" name="prn" id="id_prn" class="form-control" placeholder="PRN-YYYYMM-..." oninput="toggleReference()">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="id_service_id">2. Select Government Service from Catalogue (D1)</label>
+            <select name="service_id" id="id_service_id" class="form-control" onchange="handleServiceChange(this)">
+              <option value="" data-fee="0.00" data-req="Select a service above to view prerequisites">-- Choose Government Service --</option>
+              {% for s in services %}
+              <option value="{{ s.id }}" data-fee="{{ s.fee_amount }}" data-req="{{ s.requirements_summary }}" data-min="{{ s.ministry.name }}">
+                [{{ s.ministry.code }}] {{ s.name }} &bull; E {{ s.fee_amount|floatformat:2 }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--sz-radius-md); padding: 1rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.4rem;">
+              <span style="font-size: 0.82rem; font-weight: 700; color: #1e40af;">Statutory Payment Obligation:</span>
+              <strong id="display_statutory_fee" style="font-size: 1.4rem; color: var(--sz-navy-900); font-family: 'JetBrains Mono', monospace;">
+                E 0.00
+              </strong>
+            </div>
+            <div id="display_requirements" style="font-size: 0.78rem; color: #3b82f6;">
+              Please select a service to view mandatory documents.
+            </div>
+          </div>
+
+          <div style="margin-bottom: 1.5rem;">
+            <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--sz-navy-900); margin-bottom: 0.75rem; border-bottom: 1px solid var(--sz-border); padding-bottom: 0.35rem;">
+              3. Citizen / Payer Identity
+            </h4>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="id_id_type">Identification Type</label>
+                <select name="id_type" id="id_id_type" class="form-control">
+                  <option value="NATIONAL_ID">Eswatini National ID (PIN)</option>
+                  <option value="PASSPORT">Foreign Travel Passport</option>
+                  <option value="COMPANY_TIN">Company Tax / Reg PIN</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="id_identifier_number">Identifier Number</label>
+                <input type="text" name="identifier_number" id="id_identifier_number" class="form-control" placeholder="e.g. 9901015100011 or TIN-77192" required>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="id_full_name">Payer Full Name / Business</label>
+                <input type="text" name="full_name" id="id_full_name" class="form-control" placeholder="Full legal name" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="id_cellphone">Cellphone (SMS Confirmation)</label>
+                <input type="text" name="cellphone" id="id_cellphone" class="form-control" placeholder="+268 7612 3456" required>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 1.5rem;">
+            <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--sz-navy-900); margin-bottom: 0.75rem; border-bottom: 1px solid var(--sz-border); padding-bottom: 0.35rem;">
+              4. Payment Tender &amp; Obligation Check (Process 2.1 &amp; 2.2)
+            </h4>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="id_payment_method">Payment Channel</label>
+                <select name="payment_method" id="id_payment_method" class="form-control">
+                  <option value="CASH">Cash Over-the-Counter</option>
+                  <option value="MOMO">MTN Mobile Money (MoMo)</option>
+                  <option value="EMALI">Eswatini Mobile e-Mali</option>
+                  <option value="CARD">Debit / Credit Card (POS)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="id_amount_tendered">Amount Tendered (SZL)</label>
+                <input type="number" step="0.50" name="amount_tendered" id="id_amount_tendered" class="form-control" placeholder="0.00" oninput="calculateChange()" required>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="id_payer_payment_token">Payment Reference / Mobile Wallet ID</label>
+                <input type="text" name="payer_payment_token" id="id_payer_payment_token" class="form-control" placeholder="Drawer ref, MoMo phone, or card approval code">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="id_teller_name">Teller Officer Name</label>
+                <input type="text" name="teller_name" id="id_teller_name" class="form-control" value="N. Dlamini (EPTC Staff)">
+              </div>
+            </div>
+
+            <div id="tender_status_box" style="display: none; padding: 0.85rem; border-radius: var(--sz-radius-md); font-size: 0.85rem; font-weight: 600;"></div>
+          </div>
+
+          <button type="submit" id="submit_payment_btn" class="btn btn-primary" style="width: 100%; padding: 0.9rem; font-size: 1rem;">
+            Validate Tender &amp; Issue Official Receipt (Process 2.3 &amp; 2.4)
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel-card">
+      <div class="panel-header">
+        <h3 class="panel-title">Or Process Existing PRN</h3>
+      </div>
+      <div class="panel-body">
+        <p style="font-size: 0.82rem; color: var(--sz-slate-600); margin-bottom: 1rem;">
+          If the citizen initiated their service request via the Citizen Portal or Government In Your Hand kiosk, enter their Payment Reference Number (PRN) below:
+        </p>
+
+        <form method="get" action="{% url 'citizen_portal' %}" style="display: flex; gap: 0.5rem;">
+          <input type="text" name="q" class="form-control" placeholder="e.g. PRN-202610-1001" required>
+          <button type="submit" class="btn btn-secondary">Lookup</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-header">
+        <h3 class="panel-title">Process 2.0 Operational Protocol</h3>
+      </div>
+      <div class="panel-body">
+        <div style="display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.82rem;">
+          <div style="display: flex; gap: 0.75rem;">
+            <span class="badge-tag badge-method">2.1</span>
+            <div><strong>Capture Payment:</strong> Teller inputs exact cash, MoMo, or card details.</div>
+          </div>
+          <div style="display: flex; gap: 0.75rem;">
+            <span class="badge-tag badge-method">2.2</span>
+            <div><strong>Obligation Validation:</strong> System checks tender matches the statutory fee. Underpayments are rejected.</div>
+          </div>
+          <div style="display: flex; gap: 0.75rem;">
+            <span class="badge-tag badge-method">2.3</span>
+            <div><strong>Transaction Record:</strong> Transaction is committed to D1 Payment Transactions store and queued for ERS Process 3.0.</div>
+          </div>
+          <div style="display: flex; gap: 0.75rem;">
+            <span class="badge-tag badge-method">2.4</span>
+            <div><strong>Issue Receipt:</strong> High-security receipt with verification QR code is generated for Line Ministry confirmation (Process 4.0).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentStatutoryFee = 0;
+
+function handleServiceChange(selectElement) {
+  const selectedOption = selectElement.options[selectElement.selectedIndex];
+  const fee = parseFloat(selectedOption.getAttribute('data-fee') || '0');
+  const req = selectedOption.getAttribute('data-req') || '';
+  
+  currentStatutoryFee = fee;
+  document.getElementById('display_statutory_fee').textContent = 'E ' + fee.toFixed(2);
+  document.getElementById('display_requirements').textContent = req ? 'Prerequisites: ' + req : '';
+  
+  const tenderedInput = document.getElementById('id_amount_tendered');
+  if (!tenderedInput.value || parseFloat(tenderedInput.value) === 0) {
+    tenderedInput.value = fee > 0 ? fee.toFixed(2) : '';
+  }
+  calculateChange();
+}
+
+function toggleReference() {
+  const hasReference = Boolean(document.getElementById('id_prn').value.trim());
+  for (const id of ['id_service_id', 'id_identifier_number', 'id_full_name', 'id_cellphone']) {
+    document.getElementById(id).required = !hasReference;
+  }
+  if (hasReference) {
+    currentStatutoryFee = 0;
+    document.getElementById('display_statutory_fee').textContent = 'Look up PRN at submission';
+  } else {
+    handleServiceChange(document.getElementById('id_service_id'));
+  }
+  calculateChange();
+}
+
+function calculateChange() {
+  const tendered = parseFloat(document.getElementById('id_amount_tendered').value || '0');
+  const statusBox = document.getElementById('tender_status_box');
+  const submitBtn = document.getElementById('submit_payment_btn');
+
+  if (currentStatutoryFee <= 0) {
+    submitBtn.disabled = false;
+    submitBtn.style.opacity = '1';
+    statusBox.style.display = 'none';
+    return;
+  }
+
+  statusBox.style.display = 'block';
+
+  const method = document.getElementById('id_payment_method').value;
+  if (tendered < currentStatutoryFee || (method !== 'CASH' && tendered !== currentStatutoryFee)) {
+    const shortfall = currentStatutoryFee - tendered;
+    statusBox.style.background = '#fee2e2';
+    statusBox.style.color = '#b91c1c';
+    statusBox.style.border = '1px solid #fecaca';
+    statusBox.textContent = tendered < currentStatutoryFee ? 'Underpayment: E ' + shortfall.toFixed(2) + ' short.' : 'Electronic payments must match the exact fee.';
+    submitBtn.disabled = true;
+    submitBtn.style.opacity = '0.5';
+  } else {
+    const change = tendered - currentStatutoryFee;
+    statusBox.style.background = '#d1fae5';
+    statusBox.style.color = '#047857';
+    statusBox.style.border = '1px solid #a7f3d0';
+    statusBox.textContent = 'Obligation Satisfied. Change to return to citizen: E ' + change.toFixed(2);
+    submitBtn.disabled = false;
+    submitBtn.style.opacity = '1';
+  }
+}
+</script>
+{% endblock %}

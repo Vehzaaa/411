@@ -3,61 +3,104 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Patient Processing System - Eswatini Clinic Flow{% endblock %}</title>
+  <title>{% block title %}Eswatini Government Revenue Collection System &bull; EPTC &amp; ERS{% endblock %}</title>
   {% load static %}
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🇸🇿</text></svg>">
 </head>
 <body>
 
-  <div class="top-system-stripe">
-    <div class="system-title-tag">
-      <span class="live-dot"></span>
-      Kingdom of Eswatini &bull; Ministry of Health &bull; CMIS Gateway (Prototype v0.6)
+  <div class="top-national-bar no-print">
+    <div class="national-emblem-wrap">
+      <span class="live-indicator-dot"></span>
+      <span>Kingdom of Eswatini &bull; Decentralised Public Service Delivery &bull; Phase II Revenue Takeover</span>
     </div>
-    <div class="connection-status">
-      CMIS Status: OPERATIONAL (Simulated Fibre Link) &bull; Fallback: Paper Vouchers
+    <div class="inter-inst-pills">
+      <span class="inst-pill eptc">EPTC Post Offices (16 Hubs)</span>
+      <span class="inst-pill ers">ERS Revenue Service</span>
+      <span class="inst-pill govt">Line Ministries</span>
     </div>
   </div>
 
-  <header class="main-navbar">
-    <a href="{% url 'dashboard' %}" class="brand-wrap">
-      <div class="emblem-box">SZ</div>
-      <div class="brand-names">
-        <h1>Patient Processing System</h1>
-        <p>Inter-Organizational Clinical & Paper Chit Tracker</p>
-      </div>
-    </a>
+  <header class="main-navbar no-print">
+    <div class="navbar-inner">
+      <a href="{% url 'dashboard' %}" class="brand-link">
+        <div class="shield-badge">SZ</div>
+        <div class="brand-meta">
+          <h1>Eswatini Government Revenue Collection</h1>
+          <p>Inter-Institutional Portal &bull; EPTC Counters &amp; ERS Administration</p>
+        </div>
+      </a>
 
-    <nav>
-      <ul class="nav-links">
-        <li><a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active-link{% endif %}">Dashboard</a></li>
-        <li><a href="{% url 'patient_registry' %}" class="{% if request.resolver_match.url_name == 'patient_registry' or request.resolver_match.url_name == 'patient_create' or request.resolver_match.url_name == 'patient_detail' %}active-link{% endif %}">CMIS Registry</a></li>
-        <li><a href="{% url 'investigation_desk' %}" class="{% if request.resolver_match.url_name == 'investigation_desk' or request.resolver_match.url_name == 'update_chit' %}active-link{% endif %}">Lab &amp; Scan Desk</a></li>
-        <li><a href="{% url 'pharmacy_queue' %}" class="{% if request.resolver_match.url_name == 'pharmacy_queue' %}active-link{% endif %}">Pharmacy Desk</a></li>
-        <li>
-          <a href="{% url 'data_clerk_portal' %}" class="{% if request.resolver_match.url_name == 'data_clerk_portal' %}active-link{% endif %}">
-            Data Clerk Sync
-            <span class="nav-pill-badge">SID-HMIS</span>
-          </a>
-        </li>
-        <li><a href="{% url 'dfd_level2' %}" class="{% if request.resolver_match.url_name == 'dfd_level2' %}active-link{% endif %}">Level 2 DFD</a></li>
-      </ul>
-    </nav>
+      <nav>
+        <ul class="nav-menu">
+          <li>
+            <a href="{% url 'dashboard' %}" class="nav-item-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+              Dashboard
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'post_office_counter' %}" class="nav-item-link {% if request.resolver_match.url_name == 'post_office_counter' %}active{% endif %}">
+              Post Office Counter
+              <span class="nav-badge-pill">POS</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'citizen_portal' %}" class="nav-item-link {% if request.resolver_match.url_name == 'citizen_portal' %}active{% endif %}">
+              Citizen Portal
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'ers_admin_portal' %}" class="nav-item-link {% if request.resolver_match.url_name == 'ers_admin_portal' %}active{% endif %}">
+              ERS Admin
+              <span class="nav-badge-pill">Proc 3.0</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'ministry_gateway' %}" class="nav-item-link {% if request.resolver_match.url_name == 'ministry_gateway' %}active{% endif %}">
+              Ministry Gateway
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'dfd_level2' %}" class="nav-item-link {% if request.resolver_match.url_name == 'dfd_level2' %}active{% endif %}">
+              System Architecture &amp; DFD
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'api_sandbox' %}" class="nav-item-link {% if request.resolver_match.url_name == 'api_sandbox' %}active{% endif %}">
+              REST API
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
   </header>
 
-  <div class="student-context-bar">
-    <div>
-      <strong>Student Note (Day 5/6 Build):</strong> Triage, Lab/Scan Chits and Downtime MOH Transfers are interactive. Pharmacy is running on paper verification stub.
+  <main class="layout-container">
+    {% if messages %}
+    <div class="alert-tray no-print">
+      {% for message in messages %}
+      <div class="alert-box alert-{{ message.tags }}">
+        <span>{{ message }}</span>
+      </div>
+      {% endfor %}
     </div>
-    <div>
-      <span class="stamp-badge stamp-physical-chit">Physical Slip Carrier: Patient</span>
-    </div>
-  </div>
+    {% endif %}
 
-  <main class="content-container">
     {% block content %}
     {% endblock %}
   </main>
+
+  <footer class="footer-national no-print">
+    <div class="footer-inner">
+      <div>
+        <strong>Government of the Kingdom of Eswatini</strong> &bull; Eswatini Revenue Service (ERS) &bull; Eswatini Posts &amp; Telecommunications Corporation (EPTC)
+      </div>
+      <div>
+        Statutory Authority: Revenue Authority Act 2008 &bull; e-Government Operational Framework
+      </div>
+    </div>
+  </footer>
 
 </body>
 </html>

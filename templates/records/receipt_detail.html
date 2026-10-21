@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}Official Revenue Receipt &bull; {{ receipt.receipt_number }}{% endblock %}
+
+{% block content %}
+<div class="page-header-row no-print">
+  <div>
+    <h2 class="page-title">Official Eswatini Government Revenue Receipt</h2>
+    <p class="page-subtext">
+      Issued at EPTC Post Office &bull; Administered by Eswatini Revenue Service (ERS)
+    </p>
+  </div>
+  <div style="display: flex; gap: 0.75rem;">
+    <button onclick="window.print()" class="btn btn-primary">
+      Print Official Receipt
+    </button>
+    <a href="{% url 'post_office_counter' %}" class="btn btn-secondary">
+      New Transaction
+    </a>
+  </div>
+</div>
+
+<div class="official-receipt-sheet">
+  <div class="receipt-header-row">
+    <div class="receipt-coat-emblem">
+      SZ &bull; GOV
+    </div>
+    <div class="receipt-title-block">
+      <h2>Kingdom of Eswatini</h2>
+      <p>Official Revenue Collection Voucher &bull; EPTC &amp; ERS</p>
+      <div style="font-size: 0.7rem; color: var(--sz-slate-500); margin-top: 0.2rem;">
+        Issued under statutory authority of the Revenue Authority Act, 2008
+      </div>
+    </div>
+    <div class="receipt-stamp-box">
+      ERS &bull; PAID<br>
+      VERIFIED
+    </div>
+  </div>
+
+  <div class="receipt-meta-grid">
+    <div>
+      <dt>Official Receipt #:</dt>
+      <dd>{{ receipt.receipt_number }}</dd>
+    </div>
+    <div>
+      <dt>Transaction Reference:</dt>
+      <dd>{{ receipt.transaction.transaction_reference }}</dd>
+    </div>
+    <div>
+      <dt>Date &amp; Time Issued:</dt>
+      <dd>{{ receipt.issued_at|date:"d M Y, H:i:s" }}</dd>
+    </div>
+    <div>
+      <dt>Payment Ref (PRN):</dt>
+      <dd>{{ receipt.transaction.obligation.prn }}</dd>
+    </div>
+    <div>
+      <dt>Collection Post Office:</dt>
+      <dd>{{ receipt.transaction.branch.name }}</dd>
+    </div>
+    <div>
+      <dt>Cashier / Teller:</dt>
+      <dd>{{ receipt.transaction.teller_name }}</dd>
+    </div>
+  </div>
+
+  <div style="background: #ffffff; border: 1px solid var(--sz-border); border-radius: var(--sz-radius-md); padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
+    <h4 style="font-size: 0.78rem; text-transform: uppercase; color: var(--sz-slate-500); font-weight: 700; margin-bottom: 0.5rem;">
+      Payer Information
+    </h4>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; font-size: 0.85rem;">
+      <div>
+        <span style="color: var(--sz-slate-500);">Full Legal Name:</span>
+        <strong style="color: var(--sz-navy-900); display: block;">{{ receipt.transaction.obligation.payer.full_name }}</strong>
+      </div>
+      <div>
+        <span style="color: var(--sz-slate-500);">Identifier (National ID / TIN):</span>
+        <strong style="color: var(--sz-navy-900); display: block; font-family: 'JetBrains Mono', monospace;">
+          {{ receipt.transaction.obligation.payer.identifier_number }}
+        </strong>
+      </div>
+      <div>
+        <span style="color: var(--sz-slate-500);">Contact Cellphone:</span>
+        <strong style="color: var(--sz-navy-900); display: block;">{{ receipt.transaction.obligation.payer.cellphone }}</strong>
+      </div>
+      <div>
+        <span style="color: var(--sz-slate-500);">Payment Method:</span>
+        <strong style="color: var(--sz-navy-900); display: block;">{{ receipt.transaction.get_payment_method_display }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <table class="receipt-line-items">
+    <thead>
+      <tr>
+        <th>Government Service &amp; Line Ministry</th>
+        <th>Statutory Code</th>
+        <th style="text-align: right;">Amount (SZL)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <strong style="color: var(--sz-navy-900);">{{ receipt.transaction.obligation.service.name }}</strong>
+          <div style="font-size: 0.75rem; color: var(--sz-slate-500);">
+            {{ receipt.transaction.obligation.service.ministry.name }} ({{ receipt.transaction.obligation.service.ministry.department }})
+          </div>
+        </td>
+        <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">
+          {{ receipt.transaction.obligation.service.ers_item_code }}
+        </td>
+        <td style="text-align: right; font-family: 'JetBrains Mono', monospace; font-weight: 700;">
+          E {{ receipt.transaction.amount_accepted|floatformat:2 }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="receipt-total-bar">
+    <span>TOTAL STATUTORY REVENUE PAID:</span>
+    <span style="font-family: 'JetBrains Mono', monospace;">E {{ receipt.transaction.amount_accepted|floatformat:2 }}</span>
+  </div>
+
+  <div class="qr-code-zone">
+    <div class="qr-matrix-sim">
+      <div class="qr-dot"></div><div class="qr-dot"></div><div class="qr-dot"></div><div class="qr-dot"></div>
+      <div class="qr-dot"></div><div class="qr-dot"></div><div class="qr-dot"></div><div class="qr-dot"></div>
+      <div class="qr-dot"></div><div class="qr-dot"></div><div class="qr-dot"></div><div class="qr-dot"></div>
+      <div class="qr-dot"></div><div class="qr-dot"></div><div class="qr-dot"></div><div class="qr-dot"></div>
+    </div>
+    <div style="flex: 1;">
+      <div style="font-weight: 700; font-size: 0.82rem; color: var(--sz-navy-900);">
+        Official Cryptographic Verification Token
+      </div>
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--sz-slate-600); word-break: break-all; margin: 0.25rem 0;">
+        {{ receipt.qr_verification_token }}
+      </div>
+      <div style="font-size: 0.72rem; color: var(--sz-emerald-600); font-weight: 600;">
+        &bull; Ministry Gateway Notification: {{ receipt.get_ministry_ack_status_display }}
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top: 1.5rem; text-align: center; font-size: 0.72rem; color: var(--sz-slate-500); border-top: 1px dashed var(--sz-slate-300); padding-top: 0.75rem;">
+    Present this original receipt voucher at the relevant Government Ministry service desk to complete processing and receive your official documents.
+  </div>
+</div>
+{% endblock %}

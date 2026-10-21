@@ -1,0 +1,485 @@
+{% extends 'base.html' %}
+
+{% block title %}System Architecture &amp; DFD Explorer &bull; Eswatini Revenue Collection{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h2 class="page-title">System Architecture &amp; Data Flow Diagrams (DFD)</h2>
+    <p class="page-subtext">
+      Formal system specification matching the multi-institutional EPTC, ERS, and Line Ministry process models.
+    </p>
+  </div>
+  <div style="display: flex; gap: 0.5rem;">
+    <a href="{% url 'api_sandbox' %}" class="btn btn-secondary">
+      REST API Explorer
+    </a>
+  </div>
+</div>
+
+<div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; overflow-x: auto; padding-bottom: 0.5rem;">
+  <button class="btn btn-primary dfd-tab-btn" onclick="switchDfdTab('level0', this)">
+    Level 0 Context DFD
+  </button>
+  <button class="btn btn-secondary dfd-tab-btn" onclick="switchDfdTab('rest_arch', this)">
+    REST Architecture
+  </button>
+  <button class="btn btn-secondary dfd-tab-btn" onclick="switchDfdTab('level1', this)">
+    Level 1 Main Processes
+  </button>
+  <button class="btn btn-secondary dfd-tab-btn" onclick="switchDfdTab('level2_proc1', this)">
+    Level 2 (Process 1.0)
+  </button>
+  <button class="btn btn-secondary dfd-tab-btn" onclick="switchDfdTab('level2_proc2', this)">
+    Level 2 (Process 2.0)
+  </button>
+  <button class="btn btn-secondary dfd-tab-btn" onclick="switchDfdTab('dictionary', this)">
+    Data Flow Dictionary
+  </button>
+</div>
+
+<!-- Tab 1: Level 0 Context DFD -->
+<div id="tab_level0" class="dfd-tab-content">
+  <div class="panel-card">
+    <div class="panel-header">
+      <h3 class="panel-title">Level 0 &mdash; Context DFD | Eswatini Government Revenue Collection</h3>
+      <span class="badge-tag badge-reconciled">Context Diagram</span>
+    </div>
+    <div class="panel-body">
+      <p style="font-size: 0.85rem; color: var(--sz-slate-600); margin-bottom: 1.5rem;">
+        Models the boundary of the centralized Government Revenue Collection System and its interaction with the three external entities: Citizens/Businesses, Government Line Ministries, and the Eswatini Revenue Service (ERS).
+      </p>
+
+      <div style="background: #fafcff; border: 1px solid var(--sz-border); border-radius: var(--sz-radius-lg); padding: 2.5rem 1.5rem; display: flex; flex-direction: column; gap: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+          
+          <div class="dfd-entity-box" style="flex: 1; max-width: 240px;">
+            <div style="font-size: 0.72rem; text-transform: uppercase; color: #047857; margin-bottom: 0.25rem;">External Entity</div>
+            <strong style="font-size: 1rem; color: #065f46;">Citizen / Business</strong>
+            <div style="font-size: 0.75rem; color: var(--sz-slate-600); margin-top: 0.35rem;">Service user &amp; payer</div>
+          </div>
+
+          <div style="flex: 2; display: flex; flex-direction: column; align-items: center; gap: 0.75rem;">
+            <div style="background: #ffffff; border: 1px dashed var(--sz-blue-600); border-radius: var(--sz-radius-sm); padding: 0.45rem 1rem; font-size: 0.75rem; color: var(--sz-blue-600); font-family: 'JetBrains Mono', monospace; text-align: center; width: 100%; max-width: 380px;">
+              Service request + payment details &rarr;
+            </div>
+
+            <div class="dfd-process-bubble" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-color: var(--sz-blue-600); padding: 1.75rem 2rem;">
+              <div class="dfd-process-num" style="font-size: 1.1rem;">0</div>
+              <div class="dfd-process-name" style="font-size: 1.1rem;">
+                Government Revenue Collection System
+              </div>
+              <div style="font-size: 0.75rem; color: var(--sz-slate-500); margin-top: 0.35rem;">
+                Administered by ERS &bull; Hosted across 16 EPTC Post Offices
+              </div>
+            </div>
+
+            <div style="background: #ffffff; border: 1px dashed var(--sz-emerald-600); border-radius: var(--sz-radius-sm); padding: 0.45rem 1rem; font-size: 0.75rem; color: var(--sz-emerald-600); font-family: 'JetBrains Mono', monospace; text-align: center; width: 100%; max-width: 380px;">
+              &larr; Official Receipt + payment status
+            </div>
+          </div>
+
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 1.5rem; max-width: 240px;">
+            <div class="dfd-entity-box">
+              <div style="font-size: 0.72rem; text-transform: uppercase; color: #047857; margin-bottom: 0.25rem;">External Entity</div>
+              <strong style="font-size: 0.95rem; color: #065f46;">Government Ministry</strong>
+              <div style="font-size: 0.72rem; color: var(--sz-slate-600); margin-top: 0.2rem;">Home Affairs / Commerce / Transport</div>
+            </div>
+
+            <div class="dfd-entity-box" style="border-color: #d97706; background: #fffdf5;">
+              <div style="font-size: 0.72rem; text-transform: uppercase; color: #b45309; margin-bottom: 0.25rem;">External Entity</div>
+              <strong style="font-size: 0.95rem; color: #92400e;">Eswatini Revenue Service (ERS)</strong>
+              <div style="font-size: 0.72rem; color: var(--sz-slate-600); margin-top: 0.2rem;">Revenue Authority Act 2008 Mandate</div>
+            </div>
+          </div>
+
+        </div>
+
+        <div style="border-top: 1px solid var(--sz-slate-200); padding-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace;">
+          <div style="background: #ffffff; padding: 0.75rem; border-radius: var(--sz-radius-sm); border: 1px solid var(--sz-slate-200);">
+            <strong>Ministry Interactions:</strong><br>
+            &bull; Ministry &rarr; System: Service fees + requirements catalogue<br>
+            &bull; System &rarr; Ministry: Real-time payment notification &amp; clearance
+          </div>
+          <div style="background: #ffffff; padding: 0.75rem; border-radius: var(--sz-radius-sm); border: 1px solid var(--sz-slate-200);">
+            <strong>ERS Interactions:</strong><br>
+            &bull; System &rarr; ERS: Collection transaction records across 16 EPTC hubs<br>
+            &bull; ERS &rarr; System: Reconciliation status &amp; General Account credit ref
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tab 2: REST Architecture Diagram -->
+<div id="tab_rest_arch" class="dfd-tab-content" style="display: none;">
+  <div class="panel-card">
+    <div class="panel-header">
+      <h3 class="panel-title">REST Architecture Diagram &bull; Eswatini Government Revenue Collection System</h3>
+      <span class="badge-tag badge-ministry">System Architecture</span>
+    </div>
+    <div class="panel-body">
+      <div style="display: grid; grid-template-columns: 1.2fr 2fr 1.2fr; gap: 1.5rem; align-items: stretch;">
+        
+        <!-- Left: Client Applications -->
+        <div style="background: #f0fdf4; border: 2px solid #86efac; border-radius: var(--sz-radius-lg); padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem;">
+          <div style="font-weight: 800; font-size: 0.92rem; color: #166534; text-transform: uppercase;">
+            Client Applications
+          </div>
+
+          <div style="background: #ffffff; border: 1px solid #bbf7d0; border-radius: var(--sz-radius-md); padding: 1rem;">
+            <strong style="color: var(--sz-navy-900); font-size: 0.9rem;">Post Office Client (Web App)</strong>
+            <p style="font-size: 0.75rem; color: var(--sz-slate-600); margin-top: 0.25rem;">
+              Counter POS terminal for EPTC staff across 16 post offices.
+            </p>
+          </div>
+
+          <div style="background: #ffffff; border: 1px solid #bbf7d0; border-radius: var(--sz-radius-md); padding: 1rem;">
+            <strong style="color: var(--sz-navy-900); font-size: 0.9rem;">Citizen Portal (Web / Mobile)</strong>
+            <p style="font-size: 0.75rem; color: var(--sz-slate-600); margin-top: 0.25rem;">
+              Public catalogue, PRN generation &amp; receipt verification.
+            </p>
+          </div>
+
+          <div style="background: #ffffff; border: 1px solid #bbf7d0; border-radius: var(--sz-radius-md); padding: 1rem;">
+            <strong style="color: var(--sz-navy-900); font-size: 0.9rem;">Admin Portal (ERS / Ministries)</strong>
+            <p style="font-size: 0.75rem; color: var(--sz-slate-600); margin-top: 0.25rem;">
+              Reconciliation desk, treasury credit &amp; ministry gateway.
+            </p>
+          </div>
+        </div>
+
+        <!-- Middle: Backend Server -->
+        <div style="background: #eff6ff; border: 2px solid #93c5fd; border-radius: var(--sz-radius-lg); padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem;">
+          <div style="font-weight: 800; font-size: 0.92rem; color: #1e40af; text-transform: uppercase;">
+            Backend Server (Django + DRF)
+          </div>
+
+          <div style="background: #ffffff; border: 1px solid #bfdbfe; border-radius: var(--sz-radius-md); padding: 1rem;">
+            <div style="font-weight: 700; font-size: 0.85rem; color: var(--sz-blue-600); margin-bottom: 0.5rem;">
+              REST API Layer
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;">
+              <span class="inst-pill govt">/api/auth</span>
+              <span class="inst-pill govt">/api/services</span>
+              <span class="inst-pill govt">/api/payments</span>
+              <span class="inst-pill govt">/api/transactions</span>
+              <span class="inst-pill govt">/api/reports</span>
+              <span class="inst-pill govt">/api/admin</span>
+            </div>
+          </div>
+
+          <div style="background: #faf5ff; border: 1px solid #e9d5ff; border-radius: var(--sz-radius-md); padding: 1rem;">
+            <div style="font-weight: 700; font-size: 0.85rem; color: #6b21a8; margin-bottom: 0.5rem;">
+              Business Logic / Services
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.75rem; color: #475569;">
+              <div>&bull; Authentication &amp; Role-Based Access Control</div>
+              <div>&bull; Service Catalogue &amp; Statutory Fee Management</div>
+              <div>&bull; Payment Obligation &amp; Tender Processing Service</div>
+              <div>&bull; Transaction Ledger &amp; Receipt Generator</div>
+              <div>&bull; ERS Reconciliation &amp; General Account Crediting</div>
+              <div>&bull; Cross-Ministry Gateway Integration Service</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Database & External Systems -->
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          <div style="background: #fffbeb; border: 2px solid #fde68a; border-radius: var(--sz-radius-lg); padding: 1.25rem;">
+            <div style="font-weight: 800; font-size: 0.85rem; color: #92400e; text-transform: uppercase; margin-bottom: 0.5rem;">
+              Database Layer
+            </div>
+            <div style="font-size: 0.75rem; color: #78350f; font-family: 'JetBrains Mono', monospace; line-height: 1.6;">
+              &bull; Users / Profiles<br>
+              &bull; Ministries &amp; Services<br>
+              &bull; Payment Obligations<br>
+              &bull; Payment Transactions (D1)<br>
+              &bull; Official Receipts<br>
+              &bull; ERS Reconciliation Batches<br>
+              &bull; System Audit Logs
+            </div>
+          </div>
+
+          <div style="background: #fdf2f8; border: 2px dashed #f472b6; border-radius: var(--sz-radius-lg); padding: 1.25rem;">
+            <div style="font-weight: 800; font-size: 0.85rem; color: #9d174d; text-transform: uppercase; margin-bottom: 0.5rem;">
+              External Systems
+            </div>
+            <div style="font-size: 0.75rem; color: #831843;">
+              <strong>Payment Gateway:</strong> MTN MoMo, e-Mali, Card POS.<br><br>
+              <strong>ERS Core Systems:</strong> Eswatini Government General Account at Central Bank of Eswatini.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tab 3: Level 1 Main Processes -->
+<div id="tab_level1" class="dfd-tab-content" style="display: none;">
+  <div class="panel-card">
+    <div class="panel-header">
+      <h3 class="panel-title">Level 1 &mdash; Main Processes | Revenue Collection</h3>
+      <span class="badge-tag badge-reconciled">Process Overview</span>
+    </div>
+    <div class="panel-body">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem;">
+        
+        <div class="panel-card" style="border-top: 3px solid #2563eb;">
+          <div class="panel-body">
+            <div class="dfd-process-num">Process 1.0</div>
+            <h4 style="font-size: 1rem; color: var(--sz-navy-900); margin-bottom: 0.5rem;">
+              Identify Service and Fee
+            </h4>
+            <p style="font-size: 0.8rem; color: var(--sz-slate-600); margin-bottom: 0.75rem;">
+              Receives service request from citizen, verifies statutory requirements from Government Ministries, looks up fee in D1 Service Catalogue, and generates the payment obligation.
+            </p>
+            <div style="font-size: 0.72rem; font-family: 'JetBrains Mono', monospace; color: var(--sz-blue-600);">
+              Output: Payment Obligation (PRN) &rarr; Process 2.0
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="border-top: 3px solid #10b981;">
+          <div class="panel-body">
+            <div class="dfd-process-num" style="color: #059669;">Process 2.0</div>
+            <h4 style="font-size: 1rem; color: var(--sz-navy-900); margin-bottom: 0.5rem;">
+              Collect and Process Payment
+            </h4>
+            <p style="font-size: 0.8rem; color: var(--sz-slate-600); margin-bottom: 0.75rem;">
+              Executed at EPTC Post Office counter. Captures tender, validates against obligation, issues change, records transaction to D1, and prepares official receipt.
+            </p>
+            <div style="font-size: 0.72rem; font-family: 'JetBrains Mono', monospace; color: #059669;">
+              Output: D1 Store &bull; Process 3.0 &bull; Process 4.0
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="border-top: 3px solid #d97706;">
+          <div class="panel-body">
+            <div class="dfd-process-num" style="color: #b45309;">Process 3.0</div>
+            <h4 style="font-size: 1rem; color: var(--sz-navy-900); margin-bottom: 0.5rem;">
+              Submit and Reconcile Revenue
+            </h4>
+            <p style="font-size: 0.8rem; color: var(--sz-slate-600); margin-bottom: 0.75rem;">
+              ERS central revenue administration. Aggregates counter transactions, reconciles settlement balances, and credits revenue into the Eswatini Government General Account.
+            </p>
+            <div style="font-size: 0.72rem; font-family: 'JetBrains Mono', monospace; color: #b45309;">
+              Output: Treasury Batch Credit Reference
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="border-top: 3px solid #9333ea;">
+          <div class="panel-body">
+            <div class="dfd-process-num" style="color: #7e22ce;">Process 4.0</div>
+            <h4 style="font-size: 1rem; color: var(--sz-navy-900); margin-bottom: 0.5rem;">
+              Confirm Payment and Notify
+            </h4>
+            <p style="font-size: 0.8rem; color: var(--sz-slate-600); margin-bottom: 0.75rem;">
+              Provides proof of payment to the citizen and transmits real-time payment notification to the line ministry gateway so public documents can be issued.
+            </p>
+            <div style="font-size: 0.72rem; font-family: 'JetBrains Mono', monospace; color: #7e22ce;">
+              Output: Document Issuance &amp; Proof of Payment
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tab 4: Level 2 Process 1.0 -->
+<div id="tab_level2_proc1" class="dfd-tab-content" style="display: none;">
+  <div class="panel-card">
+    <div class="panel-header">
+      <h3 class="panel-title">LEVEL 2 DFD &mdash; PROCESS 1.0 | Capture Service Request</h3>
+      <span class="badge-tag badge-ministry">Decomposition</span>
+    </div>
+    <div class="panel-body">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem;">
+        
+        <div style="background: #ffffff; border: 1px solid var(--sz-border); border-radius: var(--sz-radius-md); padding: 1.25rem;">
+          <div class="dfd-process-num">1.1</div>
+          <strong style="color: var(--sz-navy-900); display: block; margin-bottom: 0.35rem;">Receive Service Request</strong>
+          <div style="font-size: 0.78rem; color: var(--sz-slate-600);">
+            <strong>Input:</strong> Service request from Citizen/Business.<br>
+            <strong>Output:</strong> Service selection &rarr; Process 1.2.
+          </div>
+        </div>
+
+        <div style="background: #ffffff; border: 1px solid var(--sz-border); border-radius: var(--sz-radius-md); padding: 1.25rem;">
+          <div class="dfd-process-num">1.2</div>
+          <strong style="color: var(--sz-navy-900); display: block; margin-bottom: 0.35rem;">Identify Service and Fee</strong>
+          <div style="font-size: 0.78rem; color: var(--sz-slate-600);">
+            <strong>Data Store:</strong> D1 Service Catalogue (statutory codes &amp; fees).<br>
+            <strong>Input:</strong> Ministry requirements schedule.<br>
+            <strong>Output:</strong> Service &amp; statutory amount due &rarr; Process 1.3.
+          </div>
+        </div>
+
+        <div style="background: #ffffff; border: 1px solid var(--sz-border); border-radius: var(--sz-radius-md); padding: 1.25rem;">
+          <div class="dfd-process-num">1.3</div>
+          <strong style="color: var(--sz-navy-900); display: block; margin-bottom: 0.35rem;">Capture Payer Details</strong>
+          <div style="font-size: 0.78rem; color: var(--sz-slate-600);">
+            <strong>Input:</strong> National ID, Full Name, Cellphone from Citizen.<br>
+            <strong>Output:</strong> Validated payer entity &rarr; Process 1.4.
+          </div>
+        </div>
+
+        <div style="background: #ffffff; border: 1px solid var(--sz-border); border-radius: var(--sz-radius-md); padding: 1.25rem;">
+          <div class="dfd-process-num">1.4</div>
+          <strong style="color: var(--sz-navy-900); display: block; margin-bottom: 0.35rem;">Forward Payment Details</strong>
+          <div style="font-size: 0.78rem; color: var(--sz-slate-600);">
+            <strong>Output:</strong> Formatted payment obligation with unique PRN transmitted to Process 2.0 (Collect Payment).
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tab 5: Level 2 Process 2.0 -->
+<div id="tab_level2_proc2" class="dfd-tab-content" style="display: none;">
+  <div class="panel-card">
+    <div class="panel-header">
+      <h3 class="panel-title">Level 2 &mdash; Decomposition of 2.0 | Collect and Process Payment</h3>
+      <span class="badge-tag badge-reconciled">Decomposition</span>
+    </div>
+    <div class="panel-body">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem;">
+        
+        <div style="background: #ffffff; border: 1px solid var(--sz-border); border-radius: var(--sz-radius-md); padding: 1.25rem;">
+          <div class="dfd-process-num">2.1</div>
+          <strong style="color: var(--sz-navy-900); display: block; margin-bottom: 0.35rem;">Capture Payment Details</strong>
+          <div style="font-size: 0.78rem; color: var(--sz-slate-600);">
+            <strong>Input:</strong> Cash, MoMo, or Card tender from Citizen.<br>
+            <strong>Output:</strong> Captured tender amount &rarr; Process 2.2.
+          </div>
+        </div>
+
+        <div style="background: #ffffff; border: 1px solid var(--sz-border); border-radius: var(--sz-radius-md); padding: 1.25rem;">
+          <div class="dfd-process-num">2.2</div>
+          <strong style="color: var(--sz-navy-900); display: block; margin-bottom: 0.35rem;">Check Payment Against Obligation</strong>
+          <div style="font-size: 0.78rem; color: var(--sz-slate-600);">
+            <strong>Validation:</strong> Tender vs required fee. Underpayment rejected/flagged. Change computed.<br>
+            <strong>Output:</strong> Accepted payment &rarr; Process 2.3.
+          </div>
+        </div>
+
+        <div style="background: #ffffff; border: 1px solid var(--sz-border); border-radius: var(--sz-radius-md); padding: 1.25rem;">
+          <div class="dfd-process-num">2.3</div>
+          <strong style="color: var(--sz-navy-900); display: block; margin-bottom: 0.35rem;">Record Accepted Payment</strong>
+          <div style="font-size: 0.78rem; color: var(--sz-slate-600);">
+            <strong>Data Store:</strong> D1 Payment Transactions.<br>
+            <strong>Transfers:</strong> Queued for Process 3.0 (ERS Reconcile). Recorded txn &rarr; Process 2.4.
+          </div>
+        </div>
+
+        <div style="background: #ffffff; border: 1px solid var(--sz-border); border-radius: var(--sz-radius-md); padding: 1.25rem;">
+          <div class="dfd-process-num">2.4</div>
+          <strong style="color: var(--sz-navy-900); display: block; margin-bottom: 0.35rem;">Prepare Receipt Details</strong>
+          <div style="font-size: 0.78rem; color: var(--sz-slate-600);">
+            <strong>Security:</strong> Generates unique Receipt Number and cryptographic QR token.<br>
+            <strong>Output:</strong> Transmitted to Process 4.0 for notification.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tab 6: Data Flow Dictionary -->
+<div id="tab_dictionary" class="dfd-tab-content" style="display: none;">
+  <div class="panel-card">
+    <div class="panel-header">
+      <h3 class="panel-title">Data Flow Dictionary &bull; Inter-Institutional Flows</h3>
+    </div>
+    <div class="panel-body" style="padding: 0;">
+      <table class="table-custom">
+        <thead>
+          <tr>
+            <th>Data Flow</th>
+            <th>Source</th>
+            <th>Destination</th>
+            <th>Data Composition</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Service Request</strong></td>
+            <td>Citizen / Business</td>
+            <td>Process 1.1</td>
+            <td>Service code, category, applicant identity, purpose</td>
+          </tr>
+          <tr>
+            <td><strong>Service Fees + Requirements</strong></td>
+            <td>Government Ministry</td>
+            <td>Process 1.2</td>
+            <td>Statutory gazetted fee, item codes, prerequisite documents</td>
+          </tr>
+          <tr>
+            <td><strong>Payment Obligation</strong></td>
+            <td>Process 1.4</td>
+            <td>Process 2.2</td>
+            <td>PRN, statutory fee in SZL, payer TIN/ID, issuing branch</td>
+          </tr>
+          <tr>
+            <td><strong>Captured Payment</strong></td>
+            <td>Process 2.1</td>
+            <td>Process 2.2</td>
+            <td>Payment method (Cash/MoMo/Card), amount tendered, token</td>
+          </tr>
+          <tr>
+            <td><strong>Payment Record</strong></td>
+            <td>Process 2.3</td>
+            <td>D1 Payment Transactions</td>
+            <td>Txn ref, teller ID, post office hub, timestamp, amount</td>
+          </tr>
+          <tr>
+            <td><strong>Collection Transactions</strong></td>
+            <td>Process 2.3</td>
+            <td>Process 3.0 (ERS)</td>
+            <td>Batch revenue items, branch codes, daily settlement total</td>
+          </tr>
+          <tr>
+            <td><strong>Reconciliation Status</strong></td>
+            <td>Process 3.0 (ERS)</td>
+            <td>Process 4.0 / General Account</td>
+            <td>Treasury batch code, cleared status, settlement timestamp</td>
+          </tr>
+          <tr>
+            <td><strong>Official Receipt</strong></td>
+            <td>Process 2.4</td>
+            <td>Citizen / Line Ministry</td>
+            <td>Receipt number, QR verification token, paid fee, ministry clearance</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchDfdTab(tabId, btnElement) {
+  document.querySelectorAll('.dfd-tab-content').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.dfd-tab-btn').forEach(btn => {
+    btn.classList.remove('btn-primary');
+    btn.classList.add('btn-secondary');
+  });
+
+  const targetTab = document.getElementById('tab_' + tabId);
+  if (targetTab) {
+    targetTab.style.display = 'block';
+  }
+  btnElement.classList.remove('btn-secondary');
+  btnElement.classList.add('btn-primary');
+}
+</script>
+{% endblock %}

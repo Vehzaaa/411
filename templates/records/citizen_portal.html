@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+
+{% block title %}Citizen &amp; Business Service Portal &bull; Kingdom of Eswatini{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h2 class="page-title">Citizen &amp; Business Revenue Portal</h2>
+    <p class="page-subtext">
+      Browse official government statutory fees, generate Payment Reference Numbers (PRN), and track official receipts.
+    </p>
+  </div>
+  <a href="{% url 'post_office_counter' %}" class="btn btn-secondary">
+    EPTC Teller Access
+  </a>
+</div>
+
+<div class="panel-card" style="margin-bottom: 2rem;">
+  <div class="panel-body" style="background: linear-gradient(135deg, #071326 0%, #163660 100%); color: #ffffff; border-radius: var(--sz-radius-lg); padding: 2.25rem;">
+    <h3 style="font-size: 1.35rem; font-weight: 800; margin-bottom: 0.5rem;">
+      Track Payment Status &amp; Verify Official Receipts
+    </h3>
+    <p style="font-size: 0.88rem; color: #cbd5e1; margin-bottom: 1.5rem; max-width: 650px;">
+      Enter your Receipt Number (e.g. EPTC-REC-2026-...), Payment Reference Number (PRN),  to verify payment clearance and line ministry notification.
+    </p>
+
+    <form method="get" action="{% url 'citizen_portal' %}" style="display: flex; gap: 0.75rem; max-width: 720px; flex-wrap: wrap;">
+      <input type="text" name="q" value="{{ query }}" class="form-control form-control-lg" placeholder="Enter Receipt #, PRN, ..." style="flex: 1; min-width: 280px;" required>
+      <button type="submit" class="btn btn-gold" style="font-size: 1rem; padding: 0.75rem 1.75rem;">
+        Search Records
+      </button>
+    </form>
+  </div>
+</div>
+
+{% if obligation_results %}
+<div class="panel-card" style="margin-bottom: 2rem;">
+  <div class="panel-header"><h3 class="panel-title">Payment reference</h3></div>
+  <div class="panel-body">
+    {% for obligation in obligation_results %}
+    <strong>{{ obligation.prn }}</strong> &middot; {{ obligation.service.name }} &middot; E {{ obligation.amount_due|floatformat:2 }}
+    <span class="badge-tag badge-pending">{{ obligation.get_status_display }}</span>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if searched %}
+<div class="panel-card" style="margin-bottom: 2rem;">
+  <div class="panel-header">
+    <h3 class="panel-title">Verification Results for "{{ query }}"</h3>
+    <span class="badge-tag badge-reconciled">{{ inquiry_results|length }} Found</span>
+  </div>
+  <div class="panel-body" style="padding: 0;">
+    <table class="table-custom">
+      <thead>
+        <tr>
+          <th>Official Receipt #</th>
+          <th>Service &amp; Line Ministry</th>
+          <th>Payer Name</th>
+          <th>Post Office Branch</th>
+          <th>Amount Paid</th>
+          <th>Ministry Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in inquiry_results %}
+        <tr>
+          <td>
+            <strong style="color: var(--sz-navy-900); font-family: 'JetBrains Mono', monospace;">
+              {{ r.receipt_number }}
+            </strong>
+            <div style="font-size: 0.72rem; color: var(--sz-slate-500);">{{ r.issued_at|date:"d M Y, H:i" }}</div>
+          </td>
+          <td>
+            <div style="font-weight: 600;">{{ r.transaction.obligation.service.name }}</div>
+            <span class="badge-tag badge-ministry">{{ r.transaction.obligation.service.ministry.name }}</span>
+          </td>
+          <td>
+            <div>{{ r.transaction.obligation.payer.full_name }}</div>
+            <div style="font-size: 0.72rem; color: var(--sz-slate-500); font-family: 'JetBrains Mono', monospace;">
+              {{ r.transaction.obligation.payer.identifier_number }}
+            </div>
+          </td>
+          <td>{{ r.transaction.branch.name }}</td>
+          <td>
+            <strong style="color: var(--sz-navy-900);">E {{ r.transaction.amount_accepted|floatformat:2 }}</strong>
+          </td>
+          <td>
+            <span class="badge-tag badge-paid">{{ r.get_ministry_ack_status_display }}</span>
+          </td>
+          <td>
+            <a href="{% url 'receipt_detail' pk=r.pk %}" class="btn btn-sm btn-primary">View Voucher</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--sz-slate-500);">
+            No payments or receipts found matching "{{ query }}". Ensure you entered the full receipt number .
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="two-col-grid">
+  <div>
+    <div class="panel-card">
+      <div class="panel-header">
+        <h3 class="panel-title">Government Service Catalogue &amp; Statutory Fees (D1)</h3>
+      </div>
+      <div class="panel-body" style="padding: 0;">
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Ministry</th>
+              <th>Statutory Fee</th>
+              <th>Est. Days</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in services %}
+            <tr>
+              <td>
+                <div style="font-weight: 700; color: var(--sz-navy-900);">{{ s.name }}</div>
+                <div style="font-size: 0.72rem; color: var(--sz-slate-500);">{{ s.requirements_summary }}</div>
+              </td>
+              <td>
+                <span class="badge-tag badge-ministry">{{ s.ministry.code }}</span>
+              </td>
+              <td>
+                <strong style="color: var(--sz-navy-900); font-family: 'JetBrains Mono', monospace;">
+                  E {{ s.fee_amount|floatformat:2 }}
+                </strong>
+              </td>
+              <td>{{ s.processing_time_days }} days</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel-card">
+      <div class="panel-header">
+        <h3 class="panel-title">Generate PRN (Pre-Register for Counter Payment)</h3>
+      </div>
+      <div class="panel-body">
+        <p style="font-size: 0.82rem; color: var(--sz-slate-600); margin-bottom: 1.25rem;">
+          Generate your Payment Reference Number (PRN) before visiting any EPTC Post Office for fast counter processing.
+        </p>
+
+        <form method="post" action="{% url 'citizen_portal' %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="generate_prn">
+
+          <div class="form-group">
+            <label class="form-label" for="portal_service_id">Required Service</label>
+            <select name="service_id" id="portal_service_id" class="form-control" required>
+              {% for s in services %}
+              <option value="{{ s.id }}">[{{ s.ministry.code }}] {{ s.name }} - E {{ s.fee_amount|floatformat:2 }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="portal_full_name">Full Legal Name</label>
+            <input type="text" name="full_name" id="portal_full_name" class="form-control" placeholder="Applicant Name" required>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="portal_id_type">ID Type</label>
+              <select name="id_type" id="portal_id_type" class="form-control">
+                <option value="NATIONAL_ID">National ID (PIN)</option>
+                <option value="PASSPORT">Passport</option>
+                <option value="COMPANY_TIN">Company TIN</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="portal_id_number">ID Number</label>
+              <input type="text" name="id_number" id="portal_id_number" class="form-control" placeholder="e.g. 9901015100011" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="portal_phone">Contact Cellphone</label>
+            <input type="text" name="phone" id="portal_phone" class="form-control" placeholder="+268 7600 0000" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            Generate Payment Reference (PRN)
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

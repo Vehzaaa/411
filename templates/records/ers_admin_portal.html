@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}ERS Revenue Administration &bull; Process 3.0 Reconciliation{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h2 class="page-title">Eswatini Revenue Service (ERS) Administration Desk</h2>
+    <p class="page-subtext">
+      Process 3.0: Submit &amp; Reconcile Revenue &bull; Statutory Authority: Revenue Authority Act, 2008 (as amended)
+    </p>
+  </div>
+  <a href="{% url 'export_transactions_csv' %}" class="btn btn-secondary">
+    Download Settlement Audit CSV
+  </a>
+</div>
+
+<div class="stat-grid-4">
+  <div class="stat-card emerald">
+    <div class="stat-title">Target Treasury Account</div>
+    <div class="stat-value" style="font-size: 1.25rem;">Govt General Account</div>
+    <div class="stat-footnote">Central Bank of Eswatini</div>
+  </div>
+
+  <div class="stat-card gold">
+    <div class="stat-title">Pending Reconciliation</div>
+    <div class="stat-value">E {{ unreconciled_sum|floatformat:2 }}</div>
+    <div class="stat-footnote">{{ unreconciled_count }} counter collections waiting</div>
+  </div>
+
+  <div class="stat-card blue">
+    <div class="stat-title">Completed ERS Batches</div>
+    <div class="stat-value">{{ batches|length }} Batches</div>
+    <div class="stat-footnote">Reconciled and awaiting settlement</div>
+  </div>
+
+  <div class="stat-card navy">
+    <div class="stat-title">Designated Collection Agent</div>
+    <div class="stat-value" style="font-size: 1.35rem;">EPTC Post Offices</div>
+    <div class="stat-footnote">16 Active collection centres</div>
+  </div>
+</div>
+
+<div class="two-col-grid">
+  <div>
+    <div class="panel-card">
+      <div class="panel-header">
+        <h3 class="panel-title">Execute Process 3.0: Reconcile collections</h3>
+      </div>
+      <div class="panel-body">
+        <p style="font-size: 0.85rem; color: var(--sz-slate-600); margin-bottom: 1.25rem;">
+          In accordance with the ERS statutory mandate, revenue collected across all 16 EPTC Post Office counters must be reconciled, accounted for by revenue classification codes, before Treasury settlement.
+        </p>
+
+        <form method="post" action="{% url 'ers_admin_portal' %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="execute_reconciliation">
+
+          <div style="background: #f8fafc; border: 1px solid var(--sz-border); border-radius: var(--sz-radius-md); padding: 1.25rem; margin-bottom: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+              <span style="font-size: 0.82rem; color: var(--sz-slate-500);">Unreconciled Transactions Count:</span>
+              <strong style="font-family: 'JetBrains Mono', monospace;">{{ unreconciled_count }}</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+              <span style="font-size: 0.82rem; color: var(--sz-slate-500);">Total Unreconciled Revenue:</span>
+              <strong style="font-family: 'JetBrains Mono', monospace; font-size: 1.15rem; color: var(--sz-navy-900);">
+                E {{ unreconciled_sum|floatformat:2 }}
+              </strong>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="font-size: 0.82rem; color: var(--sz-slate-500);">Destination Account:</span>
+              <span class="badge-tag badge-reconciled">Eswatini Govt General Account</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="id_officer_name">ERS Reviewing Revenue Officer</label>
+            <input type="text" name="officer_name" id="id_officer_name" class="form-control" value="S. Mabuza (ERS Compliance &amp; Revenue)" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="id_notes">Reconciliation / Settlement Notes</label>
+            <textarea name="notes" id="id_notes" class="form-control" rows="2" placeholder="e.g. Daily non-tax collection settlement from 16 EPTC hubs. Balanced against POS settlement reports."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem;" {% if unreconciled_count == 0 %}disabled style="opacity: 0.5;"{% endif %}>
+            Execute Batch Reconciliation
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-header">
+        <h3 class="panel-title">Pending Unreconciled Transactions</h3>
+        <span class="badge-tag badge-pending">{{ unreconciled_count }} Pending</span>
+      </div>
+      <div class="panel-body" style="padding: 0;">
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Service</th>
+              <th>Post Office</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in unreconciled_txns %}
+            <tr>
+              <td>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;">
+                  {{ t.transaction_reference }}
+                </span>
+                <div style="font-size: 0.7rem; color: var(--sz-slate-500);">{{ t.payment_timestamp|date:"d M, H:i" }}</div>
+              </td>
+              <td>
+                <div style="font-size: 0.8rem; font-weight: 600;">{{ t.obligation.service.name }}</div>
+                <div style="font-size: 0.7rem; color: var(--sz-slate-500);">{{ t.obligation.service.ers_item_code }}</div>
+              </td>
+              <td>{{ t.branch.name }}</td>
+              <td>
+                <strong style="color: var(--sz-navy-900);">E {{ t.amount_accepted|floatformat:2 }}</strong>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="4" style="text-align: center; padding: 2rem; color: var(--sz-slate-500);">
+                All counter transactions have been reconciled with ERS.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel-card">
+      <div class="panel-header">
+        <h3 class="panel-title">ERS Reconciliation Batches</h3>
+      </div>
+      <div class="panel-body" style="padding: 0;">
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th>Batch Number</th>
+              <th>Total Credited</th>
+              <th>Treasury Reference</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in batches %}
+            <tr>
+              <td>
+                <strong style="font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; color: var(--sz-navy-900);">
+                  {{ b.batch_number }}
+                </strong>
+                <div style="font-size: 0.7rem; color: var(--sz-slate-500);">
+                  {{ b.created_at|date:"d M Y, H:i" }} &bull; {{ b.total_transactions }} txns
+                </div>
+              </td>
+              <td>
+                <strong style="color: var(--sz-emerald-600); font-family: 'JetBrains Mono', monospace;">
+                  E {{ b.total_amount_collected|floatformat:2 }}
+                </strong>
+              </td>
+              <td>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--sz-slate-700);">
+                  {{ b.govt_general_account_ref }}
+                </span>
+              </td>
+              <td>
+                <span class="badge-tag badge-paid">Credited</span>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="4" style="text-align: center; padding: 2rem; color: var(--sz-slate-500);">
+                No batches created yet.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
