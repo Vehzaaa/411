@@ -21,11 +21,11 @@
       Track Payment Status &amp; Verify Official Receipts
     </h3>
     <p style="font-size: 0.88rem; color: #cbd5e1; margin-bottom: 1.5rem; max-width: 650px;">
-      Enter your Receipt Number (e.g. EPTC-REC-2026-...), Payment Reference Number (PRN),  to verify payment clearance and line ministry notification.
+      Enter your Receipt Number (e.g. EPTC-REC-2026-...), or Payment Reference Number (PRN) to verify payment clearance and line ministry notification.
     </p>
 
     <form method="get" action="{% url 'citizen_portal' %}" style="display: flex; gap: 0.75rem; max-width: 720px; flex-wrap: wrap;">
-      <input type="text" name="q" value="{{ query }}" class="form-control form-control-lg" placeholder="Enter Receipt #, PRN, ..." style="flex: 1; min-width: 280px;" required>
+      <input type="text" name="q" value="{{ query }}" class="form-control form-control-lg" placeholder="Enter Receipt # or PRN" style="flex: 1; min-width: 280px;" required>
       <button type="submit" class="btn btn-gold" style="font-size: 1rem; padding: 0.75rem 1.75rem;">
         Search Records
       </button>

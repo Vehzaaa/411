@@ -49,7 +49,7 @@
       </div>
       <div class="panel-body">
         <p style="font-size: 0.85rem; color: var(--sz-slate-600); margin-bottom: 1.25rem;">
-          In accordance with the ERS statutory mandate, revenue collected across all 16 EPTC Post Office counters must be reconciled, accounted for by revenue classification codes, before Treasury settlement.
+          In accordance with the ERS statutory mandate, revenue collected across all 16 EPTC Post Office counters must be reconciled, accounted for by revenue classification codes before Treasury settlement.
         </p>
 
         <form method="post" action="{% url 'ers_admin_portal' %}">
@@ -146,8 +146,8 @@
           <thead>
             <tr>
               <th>Batch Number</th>
-              <th>Total Credited</th>
-              <th>Treasury Reference</th>
+              <th>Total Reconciled</th>
+              <th>Treasury Reference (if settled)</th>
               <th>Status</th>
             </tr>
           </thead>
@@ -173,7 +173,7 @@
                 </span>
               </td>
               <td>
-                <span class="badge-tag badge-paid">Credited</span>
+                <span class="badge-tag badge-paid">{{ b.get_status_display }}</span>
               </td>
             </tr>
             {% empty %}

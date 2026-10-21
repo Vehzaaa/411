@@ -5,30 +5,25 @@ from .workflow import Tender, WorkflowError, collect_payment, reconcile
 from django.db.models import Sum, Count, Q
 from django.utils import timezone
 from decimal import Decimal
-import uuid
 
 from .models import (
     Ministry,
     ServiceItem,
     PostOfficeBranch,
-    CitizenProfile,
     PaymentObligation,
     PaymentTransaction,
     OfficialReceipt,
     ERSReconciliationBatch,
-    SystemAuditLog,
 )
 from .serializers import (
     MinistrySerializer,
     ServiceItemSerializer,
     PostOfficeBranchSerializer,
-    CitizenProfileSerializer,
     PaymentObligationSerializer,
     PaymentTransactionSerializer,
     OfficialReceiptSerializer,
     ProcessPaymentInputSerializer,
     ERSReconciliationBatchSerializer,
-    SystemAuditLogSerializer,
 )
 
 

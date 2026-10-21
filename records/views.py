@@ -1,31 +1,21 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse
 from django.db.models import Sum, Count, Q
 from django.utils import timezone
 from decimal import Decimal
-import uuid
 import csv
 
 from .models import (
     Ministry,
     ServiceItem,
     PostOfficeBranch,
-    CitizenProfile,
     PaymentObligation,
     PaymentTransaction,
     OfficialReceipt,
     ERSReconciliationBatch,
-    SystemAuditLog,
 )
 from .workflow import Tender, WorkflowError, capture_request, collect_payment, reconcile, update_ministry_status
-from .forms import (
-    ServiceRequestForm,
-    CollectPaymentForm,
-    CitizenInquiryForm,
-    ERSReconciliationForm,
-)
-
 
 def dashboard(request):
     total_revenue = PaymentTransaction.objects.filter(status='ACCEPTED').aggregate(

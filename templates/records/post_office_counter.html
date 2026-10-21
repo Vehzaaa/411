@@ -195,6 +195,7 @@
 let currentStatutoryFee = 0;
 
 function handleServiceChange(selectElement) {
+  if (document.getElementById('id_prn').value.trim()) return;
   const selectedOption = selectElement.options[selectElement.selectedIndex];
   const fee = parseFloat(selectedOption.getAttribute('data-fee') || '0');
   const req = selectedOption.getAttribute('data-req') || '';

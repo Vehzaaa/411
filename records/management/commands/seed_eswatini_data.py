@@ -223,10 +223,8 @@ class Command(BaseCommand):
                 created_by_officer="ERS Senior Revenue Officer M. Ginindza",
                 total_transactions=len(batch_txns),
                 total_amount_collected=batch_sum,
-                status="CREDITED_TO_GENERAL_ACCOUNT",
-                govt_general_account_ref="TREASURY-GEN-SZ-202610-881920",
-                reconciliation_notes="Daily settlement from 16 EPTC Post Office network. Funds credited to Eswatini Government General Account at Central Bank.",
-                settled_at=timezone.now()
+                status="RECONCILED",
+                reconciliation_notes="Demo batch balanced against EPTC Post Office collections; Treasury settlement remains pending."
             )
 
             for t in batch_txns:

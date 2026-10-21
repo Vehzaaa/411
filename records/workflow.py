@@ -18,7 +18,7 @@ from .models import (
 )
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(slots=True)
 class WorkflowError(Exception):
     message: str
     code: str = "INVALID_REQUEST"
@@ -186,7 +186,6 @@ def reconcile(*, officer: str, notes: str = "") -> ERSReconciliationBatch | None
         total_amount_collected=total,
         status="RECONCILED",
         reconciliation_notes=notes.strip(),
-        settled_at=now,
     )
     pending.update(reconciled_with_ers=True, reconciled_at=now, reconciliation_batch=batch)
     SystemAuditLog.objects.create(

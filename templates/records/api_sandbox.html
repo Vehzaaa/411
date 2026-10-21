@@ -190,19 +190,30 @@ function executeApiCall(method, url, payload = null) {
     });
 }
 
-function executeProcessPaymentDemo() {
+async function executeProcessPaymentDemo() {
+  const [serviceResponse, branchResponse] = await Promise.all([
+    fetch('/api/services/'),
+    fetch('/api/services/branches/')
+  ]);
+  const services = await serviceResponse.json();
+  const branches = await branchResponse.json();
+  const service = Array.isArray(services) ? services[0] : services.results?.[0];
+  const branch = Array.isArray(branches) ? branches[0] : branches.results?.[0];
+  if (!service || !branch) {
+    document.getElementById('api_response_output').textContent = 'Seed an active service and operational branch before processing a payment.';
+    return;
+  }
   const samplePayload = {
-    branch_id: 1,
-    service_id: 1,
-    payer_name: "Themba Dlamini",
-    payer_id_type: "NATIONAL_ID",
-    payer_id_number: "9901015100099",
-    payer_phone: "+268 7612 0000",
-    payment_method: "MOMO",
-    payer_payment_token: "MOMO-76120000",
-    amount_tendered: "500.00",
-    teller_username: "eptc.teller",
-    teller_name: "Nomsa Dlamini (EPTC Mbabane)"
+    branch_id: branch.id,
+    service_id: service.id,
+    payer_name: 'Themba Dlamini',
+    payer_id_type: 'NATIONAL_ID',
+    payer_id_number: 'DEMO-' + crypto.randomUUID().slice(0, 12),
+    payer_phone: '+268 7612 0000',
+    payment_method: 'CASH',
+    amount_tendered: service.fee_amount,
+    teller_username: 'eptc.teller',
+    teller_name: 'Demo Teller'
   };
   executeApiCall('POST', '/api/payments/process/', samplePayload);
 }
