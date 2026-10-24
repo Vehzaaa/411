@@ -185,6 +185,8 @@ class PaymentTransaction(models.Model):
         required = self.obligation.amount_due
         if self.amount_tendered < required:
             return False, f"Underpayment: Tendered E{self.amount_tendered} is less than required obligation E{required}."
+        if self.payment_method != 'CASH' and self.amount_tendered != required:
+            return False, f"Electronic payment must match the required obligation E{required}."
         return True, "Payment amount satisfies statutory obligation."
 
 

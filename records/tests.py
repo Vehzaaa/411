@@ -48,7 +48,6 @@ class RevenueCollectionModelTests(TestCase):
         )
 
     def test_process_1_capture_service_request(self):
-        """Process 1.0: Capture Service Request & Determine Payment Obligation."""
         obligation = PaymentObligation.objects.create(
             service=self.service,
             payer=self.payer,
@@ -60,7 +59,6 @@ class RevenueCollectionModelTests(TestCase):
         self.assertEqual(obligation.amount_due, Decimal("500.00"))
 
     def test_process_2_payment_underpayment_and_acceptance(self):
-        """Process 2.0: Check Obligation (2.2), Record Payment (2.3), Issue Receipt (2.4)."""
         obligation = PaymentObligation.objects.create(
             service=self.service,
             payer=self.payer,
@@ -68,11 +66,9 @@ class RevenueCollectionModelTests(TestCase):
             amount_due=self.service.fee_amount
         )
 
-        # 1. Underpayment check
         insufficient_tender = Decimal("400.00")
         self.assertTrue(insufficient_tender < obligation.amount_due)
 
-        # 2. Valid payment tender
         tendered = Decimal("550.00")
         accepted = obligation.amount_due
         change = tendered - accepted
@@ -97,7 +93,6 @@ class RevenueCollectionModelTests(TestCase):
         self.assertTrue(is_match)
         self.assertEqual(payment_txn.change_returned, Decimal("50.00"))
 
-        # Process 2.4: Prepare Receipt Details
         receipt = OfficialReceipt.objects.create(
             receipt_number="EPTC-REC-2026-TEST01",
             transaction=payment_txn,
@@ -109,7 +104,6 @@ class RevenueCollectionModelTests(TestCase):
         self.assertTrue(receipt.ministry_notification_sent)
 
     def test_process_3_ers_reconciliation_batch(self):
-        """Process 3.0: Submit & Reconcile Revenue with ERS and credit Government General Account."""
         obligation = PaymentObligation.objects.create(
             service=self.service,
             payer=self.payer,
@@ -142,6 +136,52 @@ class RevenueCollectionModelTests(TestCase):
         self.assertTrue(txn.reconciled_with_ers)
         self.assertEqual(txn.reconciliation_batch.govt_general_account_ref, "TREASURY-GEN-SZ-202610-TEST")
 
+    def test_browser_flow_runs_from_prn_to_ministry_fulfillment(self):
+        response = self.client.post('/citizen/', {
+            'action': 'generate_prn',
+            'service_id': self.service.pk,
+            'full_name': self.payer.full_name,
+            'id_type': self.payer.identification_type,
+            'id_number': self.payer.identifier_number,
+            'phone': self.payer.cellphone,
+        })
+        self.assertEqual(response.status_code, 302)
+        obligation = PaymentObligation.objects.latest('created_at')
+        self.assertIn(obligation.prn, response['Location'])
+
+        response = self.client.post('/counter/', {
+            'action': 'process_payment',
+            'branch_id': self.branch.pk,
+            'service_id': '',
+            'prn': obligation.prn,
+            'payment_method': 'CASH',
+            'amount_tendered': str(obligation.amount_due),
+            'teller_name': 'Audit Teller',
+        })
+        self.assertEqual(response.status_code, 302)
+        payment = PaymentTransaction.objects.get(obligation=obligation)
+        receipt = OfficialReceipt.objects.get(transaction=payment)
+
+        response = self.client.post('/ers-admin/', {
+            'action': 'execute_reconciliation',
+            'officer_name': 'Audit Officer',
+            'notes': 'Browser flow reconciliation',
+        })
+        self.assertEqual(response.status_code, 302)
+        payment.refresh_from_db()
+        self.assertTrue(payment.reconciled_with_ers)
+        self.assertEqual(payment.reconciliation_batch.status, 'RECONCILED')
+
+        response = self.client.post(
+            f'/ministry-gateway/?ministry={self.ministry.code}',
+            {'action': 'update_status', 'receipt_id': receipt.pk, 'status': 'SERVICE_ISSUED'},
+        )
+        self.assertEqual(response.status_code, 302)
+        obligation.refresh_from_db()
+        receipt.refresh_from_db()
+        self.assertEqual(obligation.status, 'FULFILLED')
+        self.assertEqual(receipt.ministry_ack_status, 'SERVICE_ISSUED')
+
 
 class RevenueCollectionAPITests(APITestCase):
     def setUp(self):
@@ -167,27 +207,29 @@ class RevenueCollectionAPITests(APITestCase):
         )
 
     def test_api_auth_context(self):
-        """GET /api/auth/ returns system and role metadata."""
         response = self.client.get('/api/auth/')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn("role", response.data)
         self.assertIn("endpoints", response.data)
+        self.assertEqual(response.data['status'], 'session_context')
+
+        rejected_role = self.client.post('/api/auth/', {'role': 'SUPERUSER'}, format='json')
+        self.assertEqual(rejected_role.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_api_service_catalogue(self):
-        """GET /api/services/ returns D1 Service Catalogue."""
         response = self.client.get('/api/services/')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)
         self.assertEqual(response.data[0]['service_code'], "MCIT-CMP-REG")
 
     def test_api_payment_processing_underpayment_rejected(self):
-        """POST /api/payments/process/ rejects underpayment obligation mismatch."""
         payload = {
             "branch_id": self.branch.id,
             "service_id": self.service.id,
             "payer_name": "Test Citizen",
             "payer_id_number": "9901015100099",
-            "amount_tendered": "500.00",  # Required is 650.00
+            "payer_phone": "+268 7600 0000",
+            "amount_tendered": "500.00",
             "payment_method": "CASH"
         }
         response = self.client.post('/api/payments/process/', payload, format='json')
@@ -195,7 +237,6 @@ class RevenueCollectionAPITests(APITestCase):
         self.assertEqual(response.data['status'], "FLAGGED_UNDERPAYMENT")
 
     def test_api_payment_processing_success_and_receipt(self):
-        """POST /api/payments/process/ successfully validates tender and issues receipt."""
         payload = {
             "branch_id": self.branch.id,
             "service_id": self.service.id,
@@ -214,19 +255,14 @@ class RevenueCollectionAPITests(APITestCase):
         self.assertEqual(response.data['change_returned'], 50.0)
         self.assertIn("receipt", response.data)
 
-        receipt_number = response.data['receipt']['receipt_number']
-
-        # Query D1 Payment Transactions
         tx_response = self.client.get('/api/transactions/')
         self.assertEqual(tx_response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(tx_response.data), 1)
 
-        # Query Reports endpoint
         rep_response = self.client.get('/api/reports/')
         self.assertEqual(rep_response.status_code, status.HTTP_200_OK)
         self.assertEqual(rep_response.data['summary']['total_revenue_collected_szl'], 650.0)
 
-        # Query Admin ERS endpoint and reconcile
         admin_recon = self.client.post('/api/admin/', {
             'officer_name': 'ERS Officer Zwane'
         }, format='json')
@@ -240,6 +276,7 @@ class RevenueCollectionAPITests(APITestCase):
             'service_id': self.service.id,
             'payer_name': 'Nokuthula Shongwe',
             'payer_id_number': '8803156200022',
+            'payer_phone': '+268 7823 4567',
             'payer_phone': '+268 7823 4567',
             'amount_tendered': '650.00',
             'payment_method': 'CASH',

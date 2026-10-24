@@ -130,14 +130,25 @@ class ProcessPaymentInputSerializer(serializers.Serializer):
     service_id = serializers.IntegerField(required=False)
     branch_id = serializers.IntegerField(required=True)
     payer_name = serializers.CharField(required=False)
-    payer_id_type = serializers.CharField(required=False, default='NATIONAL_ID')
+    payer_id_type = serializers.ChoiceField(choices=CitizenProfile.ID_TYPE_CHOICES, required=False, default='NATIONAL_ID')
     payer_id_number = serializers.CharField(required=False)
     payer_phone = serializers.CharField(required=False)
     payment_method = serializers.ChoiceField(choices=['CASH', 'MOMO', 'EMALI', 'CARD'], default='CASH')
     payer_payment_token = serializers.CharField(required=False, allow_blank=True)
     amount_tendered = serializers.DecimalField(max_digits=10, decimal_places=2)
-    teller_username = serializers.CharField(required=False, default='eptc.teller')
-    teller_name = serializers.CharField(required=False, default='EPTC Teller')
+    teller_username = serializers.CharField(required=False, default='eptc.teller', max_length=80)
+    teller_name = serializers.CharField(required=False, default='EPTC Teller', max_length=120)
+
+    def validate(self, attributes):
+        if not attributes.get('prn') and not attributes.get('service_id'):
+            raise serializers.ValidationError("Provide either 'prn' or 'service_id'.")
+
+        if not attributes.get('prn'):
+            required = ('payer_name', 'payer_id_number', 'payer_phone')
+            missing = [field for field in required if not attributes.get(field)]
+            if missing:
+                raise serializers.ValidationError({field: 'This field is required for a new request.' for field in missing})
+        return attributes
 
 
 class ERSReconciliationBatchSerializer(serializers.ModelSerializer):

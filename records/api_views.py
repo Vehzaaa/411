@@ -38,12 +38,12 @@ class AuthContextView(views.APIView):
             except PostOfficeBranch.DoesNotExist:
                 pass
         if not active_branch:
-            first_branch = PostOfficeBranch.objects.first()
+            first_branch = PostOfficeBranch.objects.filter(is_operational=True).first()
             if first_branch:
                 active_branch = PostOfficeBranchSerializer(first_branch).data
 
         return Response({
-            "status": "authenticated",
+            "status": "session_context",
             "role": role,
             "roles_available": [
                 {"code": "EPTC_STAFF", "label": "EPTC Post Office Counter Staff (Teller)"},
@@ -57,7 +57,9 @@ class AuthContextView(views.APIView):
             "endpoints": {
                 "auth": "/api/auth/",
                 "services": "/api/services/",
-                "payments": "/api/payments/",
+                "payment_process": "/api/payments/process/",
+                "payment_verify_prn": "/api/payments/verify-prn/",
+                "receipt_lookup": "/api/payments/receipt/",
                 "transactions": "/api/transactions/",
                 "reports": "/api/reports/",
                 "admin": "/api/admin/",
@@ -66,17 +68,30 @@ class AuthContextView(views.APIView):
 
     def post(self, request):
         new_role = request.data.get('role', 'EPTC_STAFF')
-        request.session['user_role'] = new_role
+        valid_roles = {'EPTC_STAFF', 'ERS_OFFICER', 'MINISTRY_OFFICER', 'CITIZEN'}
+        if not isinstance(new_role, str) or new_role not in valid_roles:
+            return Response({"error": "Select one of the supported demonstration roles."}, status=status.HTTP_400_BAD_REQUEST)
+        active_branch_id = None
         if 'branch_id' in request.data:
-            request.session['branch_id'] = request.data['branch_id']
+            try:
+                branch_id = int(request.data['branch_id'])
+            except (TypeError, ValueError):
+                return Response({"error": "Select an operational Post Office branch."}, status=status.HTTP_400_BAD_REQUEST)
+            branch = PostOfficeBranch.objects.filter(pk=branch_id, is_operational=True).first()
+            if branch is None:
+                return Response({"error": "Select an operational Post Office branch."}, status=status.HTTP_400_BAD_REQUEST)
+            active_branch_id = branch.pk
+        request.session['user_role'] = new_role
+        if active_branch_id is not None:
+            request.session['branch_id'] = active_branch_id
         return Response({
-            "message": f"Session role switched to {new_role}",
+            "message": f"Demonstration role set to {new_role}",
             "role": new_role
         })
 
 
 class ServiceCatalogViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = ServiceItem.objects.filter(is_active=True).select_related('ministry')
+    queryset = ServiceItem.objects.filter(is_active=True, ministry__is_active=True).select_related('ministry')
     serializer_class = ServiceItemSerializer
 
     def get_queryset(self):
@@ -151,7 +166,7 @@ class PaymentReferenceView(views.APIView):
         prn = request.query_params.get('prn', '').strip()
         if not prn:
             return Response({'error': "Missing 'prn' parameter."}, status=400)
-        obligation = PaymentObligation.objects.select_related('service__ministry', 'payer').filter(prn=prn).first()
+        obligation = PaymentObligation.objects.select_related('service__ministry', 'payer').filter(prn__iexact=prn).first()
         if obligation is None:
             return Response({'error': 'Payment reference not found.'}, status=404)
         return Response(PaymentObligationSerializer(obligation).data)

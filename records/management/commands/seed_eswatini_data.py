@@ -57,7 +57,7 @@ class Command(BaseCommand):
             (mha, "MHA-PASS-STD", "Standard Passport Application (32 Pages)", "TRAVEL_DOCS", "500.00", "ERS-NTAX-MHA-001", "Original National ID, Birth Certificate, 2 passport photos", 5),
             (mha, "MHA-PASS-JUM", "Jumbo Business Passport (64 Pages)", "TRAVEL_DOCS", "800.00", "ERS-NTAX-MHA-002", "National ID, business justification letter, 2 photos", 5),
             (mha, "MHA-TRV-DOC", "Emergency Travel Document", "TRAVEL_DOCS", "300.00", "ERS-NTAX-MHA-003", "National ID, proof of travel urgency", 2),
-            (mha, "MHA-REG-BRT", "Civil Registration - Birth Certificate Application", "CIVIL_REG", "50.00", "ERS-NTAX-MHA-004", "Hospital birth notification or clinic card, parent national IDs", 3),
+            (mha, "MHA-REG-BRT", "Civil Registration - Birth Certificate Application", "CIVIL_REG", "50.00", "ERS-NTAX-MHA-004", "Clinic birth notification or facility card, parent national IDs", 3),
             (mha, "MHA-REG-MAR", "Civil Registration - Marriage Certificate Copy", "CIVIL_REG", "80.00", "ERS-NTAX-MHA-005", "Marriage register reference number, spouse national ID", 2),
             (mha, "MHA-REG-DTH", "Civil Registration - Death Certificate Issue", "CIVIL_REG", "50.00", "ERS-NTAX-MHA-006", "Medical death certificate, informant national ID", 2),
             (mha, "MHA-NAT-ID1", "National Identity Card (First Issue)", "CIVIL_REG", "100.00", "ERS-NTAX-MHA-007", "Birth certificate, chief letter / proof of residency", 7),

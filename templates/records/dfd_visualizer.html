@@ -33,6 +33,9 @@
   <button class="btn btn-secondary dfd-tab-btn" onclick="switchDfdTab('level2_proc2', this)">
     Level 2 (Process 2.0)
   </button>
+  <button class="btn btn-secondary dfd-tab-btn" onclick="switchDfdTab('class_model', this)">
+    Data Model / Class Diagram
+  </button>
   <button class="btn btn-secondary dfd-tab-btn" onclick="switchDfdTab('dictionary', this)">
     Data Flow Dictionary
   </button>
@@ -47,7 +50,7 @@
     </div>
     <div class="panel-body">
       <p style="font-size: 0.85rem; color: var(--sz-slate-600); margin-bottom: 1.5rem;">
-        Models the boundary of the centralized Government Revenue Collection System and its interaction with the three external entities: Citizens/Businesses, Government Line Ministries, and the Eswatini Revenue Service (ERS).
+        This context diagram shows the intended institutional process. The local demonstration stores every stage in one database; it does not exchange data with live ministry or ERS systems.
       </p>
 
       <div style="background: #fafcff; border: 1px solid var(--sz-border); border-radius: var(--sz-radius-lg); padding: 2.5rem 1.5rem; display: flex; flex-direction: column; gap: 2rem;">
@@ -70,7 +73,7 @@
                 Government Revenue Collection System
               </div>
               <div style="font-size: 0.75rem; color: var(--sz-slate-500); margin-top: 0.35rem;">
-                Administered by ERS &bull; Hosted across 16 EPTC Post Offices
+                Revenue administration by ERS &bull; EPTC counter channel
               </div>
             </div>
 
@@ -99,12 +102,13 @@
           <div style="background: #ffffff; padding: 0.75rem; border-radius: var(--sz-radius-sm); border: 1px solid var(--sz-slate-200);">
             <strong>Ministry Interactions:</strong><br>
             &bull; Ministry &rarr; System: Service fees + requirements catalogue<br>
-            &bull; System &rarr; Ministry: Real-time payment notification &amp; clearance
+            &bull; Intended: notify ministry after receipt issue<br>
+            &bull; Demo: ministry officer updates local receipt status
           </div>
           <div style="background: #ffffff; padding: 0.75rem; border-radius: var(--sz-radius-sm); border: 1px solid var(--sz-slate-200);">
             <strong>ERS Interactions:</strong><br>
-            &bull; System &rarr; ERS: Collection transaction records across 16 EPTC hubs<br>
-            &bull; ERS &rarr; System: Reconciliation status &amp; General Account credit ref
+            &bull; Intended: share collection records with ERS<br>
+            &bull; Demo: ERS officer reconciles shared local records
           </div>
         </div>
       </div>
@@ -117,9 +121,12 @@
   <div class="panel-card">
     <div class="panel-header">
       <h3 class="panel-title">REST Architecture Diagram &bull; Eswatini Government Revenue Collection System</h3>
-      <span class="badge-tag badge-ministry">System Architecture</span>
+      <span class="badge-tag badge-ministry">Target Architecture</span>
     </div>
     <div class="panel-body">
+      <div style="background: #fff8e8; border-left: 3px solid #c18b3d; border-radius: var(--sz-radius-sm); padding: 0.8rem 1rem; margin-bottom: 1rem; font-size: 0.82rem; color: var(--sz-slate-700);">
+        This is the proposed integrated architecture. The runnable demo implements the Django web pages, JSON API, and one SQLite database. Payment gateways, ministry services, ERS core systems, and Treasury transfers are represented as future integrations.
+      </div>
       <div style="display: grid; grid-template-columns: 1.2fr 2fr 1.2fr; gap: 1.5rem; align-items: stretch;">
         
         <!-- Left: Client Applications -->
@@ -145,7 +152,7 @@
           <div style="background: #ffffff; border: 1px solid #bbf7d0; border-radius: var(--sz-radius-md); padding: 1rem;">
             <strong style="color: var(--sz-navy-900); font-size: 0.9rem;">Admin Portal (ERS / Ministries)</strong>
             <p style="font-size: 0.75rem; color: var(--sz-slate-600); margin-top: 0.25rem;">
-              Reconciliation desk, treasury credit &amp; ministry gateway.
+              ERS reconciliation and ministry follow-up screens.
             </p>
           </div>
         </div>
@@ -163,7 +170,7 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;">
               <span class="inst-pill govt">/api/auth</span>
               <span class="inst-pill govt">/api/services</span>
-              <span class="inst-pill govt">/api/payments</span>
+              <span class="inst-pill govt">/api/payments/process</span>
               <span class="inst-pill govt">/api/transactions</span>
               <span class="inst-pill govt">/api/reports</span>
               <span class="inst-pill govt">/api/admin</span>
@@ -175,12 +182,12 @@
               Business Logic / Services
             </div>
             <div style="display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.75rem; color: #475569;">
-              <div>&bull; Authentication &amp; Role-Based Access Control</div>
+              <div>&bull; Demonstration session role context</div>
               <div>&bull; Service Catalogue &amp; Statutory Fee Management</div>
               <div>&bull; Payment Obligation &amp; Tender Processing Service</div>
               <div>&bull; Transaction Ledger &amp; Receipt Generator</div>
-              <div>&bull; ERS Reconciliation &amp; General Account Crediting</div>
-              <div>&bull; Cross-Ministry Gateway Integration Service</div>
+              <div>&bull; ERS Reconciliation Batch Service</div>
+              <div>&bull; Local Ministry Status Workflow</div>
             </div>
           </div>
         </div>
@@ -207,8 +214,8 @@
               External Systems
             </div>
             <div style="font-size: 0.75rem; color: #831843;">
-              <strong>Payment Gateway:</strong> MTN MoMo, e-Mali, Card POS.<br><br>
-              <strong>ERS Core Systems:</strong> Eswatini Government General Account at Central Bank of Eswatini.
+              <strong>Planned payment adapters:</strong> MTN MoMo, e-Mali, Card POS.<br><br>
+              <strong>Planned institutional adapters:</strong> ERS and ministry services.
             </div>
           </div>
         </div>
@@ -235,7 +242,7 @@
               Identify Service and Fee
             </h4>
             <p style="font-size: 0.8rem; color: var(--sz-slate-600); margin-bottom: 0.75rem;">
-              Receives service request from citizen, verifies statutory requirements from Government Ministries, looks up fee in D1 Service Catalogue, and generates the payment obligation.
+               Looks up an active service and its recorded fee in the Service Catalogue, captures payer details, and generates the payment obligation.
             </p>
             <div style="font-size: 0.72rem; font-family: 'JetBrains Mono', monospace; color: var(--sz-blue-600);">
               Output: Payment Obligation (PRN) &rarr; Process 2.0
@@ -265,10 +272,10 @@
               Submit and Reconcile Revenue
             </h4>
             <p style="font-size: 0.8rem; color: var(--sz-slate-600); margin-bottom: 0.75rem;">
-              ERS central revenue administration. Aggregates counter transactions, reconciles settlement balances, and credits revenue into the Eswatini Government General Account.
+              ERS review groups accepted counter transactions into a batch and marks them reconciled. Treasury settlement is outside this demonstration.
             </p>
             <div style="font-size: 0.72rem; font-family: 'JetBrains Mono', monospace; color: #b45309;">
-              Output: Treasury Batch Credit Reference
+              Output: ERS reconciliation batch
             </div>
           </div>
         </div>
@@ -280,7 +287,7 @@
               Confirm Payment and Notify
             </h4>
             <p style="font-size: 0.8rem; color: var(--sz-slate-600); margin-bottom: 0.75rem;">
-              Provides proof of payment to the citizen and transmits real-time payment notification to the line ministry gateway so public documents can be issued.
+              Provides proof of payment to the citizen and lets the ministry desk update its local fulfillment status.
             </p>
             <div style="font-size: 0.72rem; font-family: 'JetBrains Mono', monospace; color: #7e22ce;">
               Output: Document Issuance &amp; Proof of Payment
@@ -385,8 +392,8 @@
           <div class="dfd-process-num">2.4</div>
           <strong style="color: var(--sz-navy-900); display: block; margin-bottom: 0.35rem;">Prepare Receipt Details</strong>
           <div style="font-size: 0.78rem; color: var(--sz-slate-600);">
-            <strong>Security:</strong> Generates unique Receipt Number and cryptographic QR token.<br>
-            <strong>Output:</strong> Transmitted to Process 4.0 for notification.
+            <strong>Output:</strong> Generates a unique receipt number and a demo verification token.<br>
+            <strong>Next:</strong> Receipt is available to the citizen and ministry screen.
           </div>
         </div>
 
@@ -395,7 +402,132 @@
   </div>
 </div>
 
-<!-- Tab 6: Data Flow Dictionary -->
+<div id="tab_class_model" class="dfd-tab-content" style="display: none;">
+  <div class="panel-card">
+    <div class="panel-header">
+      <h3 class="panel-title">Data Model / Class Diagram</h3>
+      <span class="badge-tag badge-reconciled">Django Models</span>
+    </div>
+    <div class="panel-body">
+      <p style="font-size: 0.85rem; color: var(--sz-slate-600); margin-bottom: 1rem;">
+        Each card is one kind of database record. Lines show the relationships that connect a service request to its payment, receipt, and ERS batch. The audit log records actions across the workflow.
+      </p>
+      <div style="overflow-x: auto; border: 1px solid var(--sz-border); border-radius: var(--sz-radius-md); background: #f8fafc;">
+        <svg viewBox="0 0 1120 760" role="img" aria-label="Class diagram of revenue collection records" style="display: block; min-width: 850px; width: 100%; height: auto; font-family: Arial, sans-serif;">
+          <defs>
+            <marker id="class-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+              <path d="M0,0 L9,4.5 L0,9 z" fill="#64748b" />
+            </marker>
+          </defs>
+          <g fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#class-arrow)">
+            <path d="M300 105 H350" />
+            <path d="M650 105 H720" />
+            <path d="M175 405 V215 H800 V210" />
+            <path d="M500 420 V235 H860 V210" />
+            <path d="M890 210 V340" />
+            <path d="M650 475 H720" />
+            <path d="M870 520 V570" />
+            <path d="M650 620 H690 V490 H720" />
+          </g>
+          <g font-size="13" fill="#334155" font-weight="600">
+            <text x="307" y="94">1 to many</text>
+            <text x="658" y="94">1 to many</text>
+            <text x="185" y="250">1 to many</text>
+            <text x="510" y="250">optional branch</text>
+            <text x="900" y="285">1 to 1</text>
+            <text x="658" y="465">1 to many</text>
+            <text x="880" y="555">1 to 1</text>
+            <text x="655" y="605">0 to 1 batch</text>
+          </g>
+          <g>
+            <g transform="translate(50 50)">
+              <rect width="250" height="120" rx="10" fill="#e0f2fe" stroke="#2872a1" stroke-width="2" />
+              <path d="M0 34 H250" stroke="#2872a1" />
+              <text x="14" y="24" font-size="17" font-weight="700" fill="#10243a">Ministry</text>
+              <text x="14" y="58" font-size="13" fill="#1b2b38">code, name, is_active</text>
+              <text x="14" y="81" font-size="13" fill="#1b2b38">services: related ServiceItems</text>
+              <text x="14" y="104" font-size="12" fill="#5e6d79">records/models.py</text>
+            </g>
+            <g transform="translate(350 50)">
+              <rect width="300" height="160" rx="10" fill="#e0f2fe" stroke="#2872a1" stroke-width="2" />
+              <path d="M0 34 H300" stroke="#2872a1" />
+              <text x="14" y="24" font-size="17" font-weight="700" fill="#10243a">ServiceItem</text>
+              <text x="14" y="58" font-size="13" fill="#1b2b38">service_code, name, category</text>
+              <text x="14" y="81" font-size="13" fill="#1b2b38">fee_amount, requirements</text>
+              <text x="14" y="104" font-size="13" fill="#1b2b38">ministry -&gt; Ministry</text>
+              <text x="14" y="139" font-size="12" fill="#5e6d79">one Ministry owns many services</text>
+            </g>
+            <g transform="translate(720 50)">
+              <rect width="340" height="160" rx="10" fill="#fef3c7" stroke="#b7791f" stroke-width="2" />
+              <path d="M0 34 H340" stroke="#b7791f" />
+              <text x="14" y="24" font-size="17" font-weight="700" fill="#10243a">PaymentObligation</text>
+              <text x="14" y="58" font-size="13" fill="#1b2b38">prn, amount_due, status</text>
+              <text x="14" y="81" font-size="13" fill="#1b2b38">service -&gt; ServiceItem</text>
+              <text x="14" y="104" font-size="13" fill="#1b2b38">payer -&gt; CitizenProfile</text>
+              <text x="14" y="127" font-size="13" fill="#1b2b38">originating_branch -&gt; optional</text>
+              <text x="14" y="148" font-size="12" fill="#5e6d79">one obligation has at most one payment</text>
+            </g>
+            <g transform="translate(50 280)">
+              <rect width="250" height="125" rx="10" fill="#dcfce7" stroke="#33805b" stroke-width="2" />
+              <path d="M0 34 H250" stroke="#33805b" />
+              <text x="14" y="24" font-size="17" font-weight="700" fill="#10243a">CitizenProfile</text>
+              <text x="14" y="58" font-size="13" fill="#1b2b38">identifier, full_name</text>
+              <text x="14" y="81" font-size="13" fill="#1b2b38">identification_type, cellphone</text>
+              <text x="14" y="105" font-size="12" fill="#5e6d79">one payer may have many obligations</text>
+            </g>
+            <g transform="translate(350 420)">
+              <rect width="300" height="120" rx="10" fill="#dcfce7" stroke="#33805b" stroke-width="2" />
+              <path d="M0 34 H300" stroke="#33805b" />
+              <text x="14" y="24" font-size="17" font-weight="700" fill="#10243a">PostOfficeBranch</text>
+              <text x="14" y="58" font-size="13" fill="#1b2b38">branch_code, region, location</text>
+              <text x="14" y="81" font-size="13" fill="#1b2b38">is_operational</text>
+              <text x="14" y="104" font-size="12" fill="#5e6d79">branch receives many payments</text>
+            </g>
+            <g transform="translate(720 340)">
+              <rect width="340" height="180" rx="10" fill="#ede9fe" stroke="#7554a5" stroke-width="2" />
+              <path d="M0 34 H340" stroke="#7554a5" />
+              <text x="14" y="24" font-size="17" font-weight="700" fill="#10243a">PaymentTransaction</text>
+              <text x="14" y="58" font-size="13" fill="#1b2b38">transaction_reference, amount_accepted</text>
+              <text x="14" y="81" font-size="13" fill="#1b2b38">payment_method, status, timestamp</text>
+              <text x="14" y="104" font-size="13" fill="#1b2b38">obligation -&gt; PaymentObligation</text>
+              <text x="14" y="127" font-size="13" fill="#1b2b38">branch -&gt; PostOfficeBranch</text>
+              <text x="14" y="150" font-size="13" fill="#1b2b38">reconciliation_batch -&gt; optional batch</text>
+              <text x="14" y="169" font-size="12" fill="#5e6d79">one accepted payment per obligation</text>
+            </g>
+            <g transform="translate(720 570)">
+              <rect width="340" height="110" rx="10" fill="#fce7f3" stroke="#a34d7f" stroke-width="2" />
+              <path d="M0 34 H340" stroke="#a34d7f" />
+              <text x="14" y="24" font-size="17" font-weight="700" fill="#10243a">OfficialReceipt</text>
+              <text x="14" y="58" font-size="13" fill="#1b2b38">receipt_number, verification_token</text>
+              <text x="14" y="81" font-size="13" fill="#1b2b38">ministry_ack_status, issued_at</text>
+              <text x="14" y="101" font-size="12" fill="#5e6d79">one receipt belongs to one transaction</text>
+            </g>
+            <g transform="translate(350 590)">
+              <rect width="300" height="135" rx="10" fill="#ffedd5" stroke="#b7791f" stroke-width="2" />
+              <path d="M0 34 H300" stroke="#b7791f" />
+              <text x="14" y="24" font-size="17" font-weight="700" fill="#10243a">ERSReconciliationBatch</text>
+              <text x="14" y="58" font-size="13" fill="#1b2b38">batch_number, totals, status</text>
+              <text x="14" y="81" font-size="13" fill="#1b2b38">created_by_officer, notes</text>
+              <text x="14" y="104" font-size="13" fill="#1b2b38">Treasury reference is optional</text>
+              <text x="14" y="125" font-size="12" fill="#5e6d79">many transactions may join a batch</text>
+            </g>
+            <g transform="translate(50 560)">
+              <rect width="250" height="105" rx="10" fill="#e2e8f0" stroke="#64748b" stroke-width="2" />
+              <path d="M0 34 H250" stroke="#64748b" />
+              <text x="14" y="24" font-size="17" font-weight="700" fill="#10243a">SystemAuditLog</text>
+              <text x="14" y="58" font-size="13" fill="#1b2b38">actor, role, action, timestamp</text>
+              <text x="14" y="82" font-size="12" fill="#5e6d79">records significant events</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <p style="font-size: 0.78rem; color: var(--sz-slate-600); margin-top: 1rem;">
+        The drawing matches the current Django models. It describes stored relationships; it does not imply that external ERS, EPTC, ministry, or payment provider systems are connected live.
+      </p>
+    </div>
+  </div>
+</div>
+
 <div id="tab_dictionary" class="dfd-tab-content" style="display: none;">
   <div class="panel-card">
     <div class="panel-header">
@@ -452,7 +584,7 @@
             <td><strong>Reconciliation Status</strong></td>
             <td>Process 3.0 (ERS)</td>
             <td>Process 4.0 / General Account</td>
-            <td>Treasury batch code, cleared status, settlement timestamp</td>
+              <td>ERS batch number, reconciled status, reconciliation time</td>
           </tr>
           <tr>
             <td><strong>Official Receipt</strong></td>
