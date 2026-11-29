@@ -12,7 +12,9 @@ from .models import (
     PaymentTransaction,
     OfficialReceipt,
     ERSReconciliationBatch,
+    SystemAuditLog,
 )
+from .workflow import Tender, WorkflowError, collect_payment, reconcile, update_ministry_status
 
 
 class RevenueCollectionModelTests(TestCase):
@@ -181,6 +183,193 @@ class RevenueCollectionModelTests(TestCase):
         receipt.refresh_from_db()
         self.assertEqual(obligation.status, 'FULFILLED')
         self.assertEqual(receipt.ministry_ack_status, 'SERVICE_ISSUED')
+
+
+class RevenueWorkflowServiceTests(TestCase):
+    """Tests the shared workflow functions used by both browser and REST views."""
+
+    def setUp(self):
+        self.ministry = Ministry.objects.create(
+            code="MHA-WF",
+            name="Ministry of Home Affairs",
+        )
+        self.service = ServiceItem.objects.create(
+            ministry=self.ministry,
+            service_code="MHA-WF-PASS",
+            name="Workflow Test Passport",
+            category="TRAVEL_DOCS",
+            fee_amount=Decimal("500.00"),
+            ers_item_code="ERS-WF-001",
+            requirements_summary="National ID and photographs",
+        )
+        self.branch = PostOfficeBranch.objects.create(
+            branch_code="EPTC-WF-01",
+            name="Workflow Test Post Office",
+            region="HHOHHO",
+            physical_location="Test address",
+        )
+        self.payer = CitizenProfile.objects.create(
+            identification_type="NATIONAL_ID",
+            identifier_number="9901015100789",
+            full_name="Workflow Test Citizen",
+            cellphone="+268 7600 0789",
+        )
+
+    def make_tender(self, **overrides):
+        values = {
+            "branch_id": self.branch.pk,
+            "amount": Decimal("500.00"),
+            "method": "CASH",
+            "teller_name": "Workflow Test Teller",
+            "teller_username": "workflow.teller",
+            "service_id": self.service.pk,
+            "payer_name": self.payer.full_name,
+            "payer_id_type": self.payer.identification_type,
+            "payer_id_number": self.payer.identifier_number,
+            "payer_phone": self.payer.cellphone,
+        }
+        values.update(overrides)
+        return Tender(**values)
+
+    def test_cash_overpayment_returns_only_the_correct_change(self):
+        payment, receipt = collect_payment(
+            self.make_tender(amount=Decimal("550.00"))
+        )
+
+        self.assertEqual(payment.amount_accepted, Decimal("500.00"))
+        self.assertEqual(payment.amount_tendered, Decimal("550.00"))
+        self.assertEqual(payment.change_returned, Decimal("50.00"))
+        self.assertEqual(receipt.transaction_id, payment.pk)
+        self.assertEqual(payment.obligation.status, "PAID")
+
+    def test_underpayment_does_not_create_payment_or_obligation(self):
+        with self.assertRaises(WorkflowError) as raised:
+            collect_payment(self.make_tender(amount=Decimal("499.99")))
+
+        self.assertEqual(raised.exception.code, "FLAGGED_UNDERPAYMENT")
+        self.assertEqual(PaymentTransaction.objects.count(), 0)
+        self.assertEqual(PaymentObligation.objects.count(), 0)
+        self.assertEqual(OfficialReceipt.objects.count(), 0)
+
+    def test_electronic_overpayment_is_rejected(self):
+        with self.assertRaises(WorkflowError) as raised:
+            collect_payment(self.make_tender(
+                method="MOMO",
+                amount=Decimal("500.01"),
+            ))
+
+        self.assertEqual(raised.exception.code, "AMOUNT_MISMATCH")
+        self.assertFalse(PaymentTransaction.objects.exists())
+
+    def test_inactive_branch_is_rejected(self):
+        self.branch.is_operational = False
+        self.branch.save(update_fields=["is_operational"])
+
+        with self.assertRaises(WorkflowError) as raised:
+            collect_payment(self.make_tender())
+
+        self.assertEqual(raised.exception.code, "INVALID_BRANCH")
+        self.assertFalse(PaymentTransaction.objects.exists())
+
+    def test_inactive_service_is_rejected(self):
+        self.service.is_active = False
+        self.service.save(update_fields=["is_active"])
+
+        with self.assertRaises(WorkflowError) as raised:
+            collect_payment(self.make_tender())
+
+        self.assertEqual(raised.exception.code, "INVALID_SERVICE")
+        self.assertFalse(PaymentTransaction.objects.exists())
+
+    def test_existing_prn_can_only_be_paid_once(self):
+        obligation = PaymentObligation.objects.create(
+            service=self.service,
+            payer=self.payer,
+            originating_branch=self.branch,
+            amount_due=self.service.fee_amount,
+        )
+        first_payment, _ = collect_payment(self.make_tender(
+            prn=obligation.prn,
+            service_id=None,
+            payer_name="",
+            payer_id_type="NATIONAL_ID",
+            payer_id_number="",
+            payer_phone="",
+        ))
+
+        self.assertEqual(first_payment.obligation_id, obligation.pk)
+        with self.assertRaises(WorkflowError) as raised:
+            collect_payment(self.make_tender(
+                prn=obligation.prn,
+                service_id=None,
+                payer_name="",
+                payer_id_number="",
+                payer_phone="",
+            ))
+
+        self.assertEqual(raised.exception.code, "ALREADY_PROCESSED")
+        self.assertEqual(PaymentTransaction.objects.filter(obligation=obligation).count(), 1)
+        self.assertEqual(OfficialReceipt.objects.filter(transaction__obligation=obligation).count(), 1)
+
+    def test_reconciliation_creates_batch_and_is_idempotent(self):
+        payment_one, _ = collect_payment(self.make_tender())
+        payment_two, _ = collect_payment(self.make_tender(
+            amount=Decimal("500.00"),
+            payer_name="Second Workflow Citizen",
+            payer_id_number="9901015100790",
+        ))
+
+        batch = reconcile(officer="ERS Test Officer", notes="Automated workflow test")
+
+        self.assertIsNotNone(batch)
+        self.assertEqual(batch.total_transactions, 2)
+        self.assertEqual(batch.total_amount_collected, Decimal("1000.00"))
+        self.assertEqual(batch.status, "RECONCILED")
+
+        payment_one.refresh_from_db()
+        payment_two.refresh_from_db()
+        self.assertTrue(payment_one.reconciled_with_ers)
+        self.assertTrue(payment_two.reconciled_with_ers)
+        self.assertEqual(payment_one.reconciliation_batch_id, batch.pk)
+        self.assertEqual(payment_two.reconciliation_batch_id, batch.pk)
+        self.assertIsNone(reconcile(officer="ERS Test Officer"))
+
+    def test_ministry_issuance_fulfils_obligation_and_logs_action(self):
+        payment, receipt = collect_payment(self.make_tender())
+
+        updated = update_ministry_status(
+            receipt_id=receipt.pk,
+            ministry_code=self.ministry.code,
+            new_status="ACKNOWLEDGED",
+        )
+        self.assertEqual(updated.ministry_ack_status, "ACKNOWLEDGED")
+
+        updated = update_ministry_status(
+            receipt_id=receipt.pk,
+            ministry_code=self.ministry.code,
+            new_status="SERVICE_ISSUED",
+        )
+        payment.obligation.refresh_from_db()
+        self.assertEqual(updated.ministry_ack_status, "SERVICE_ISSUED")
+        self.assertEqual(payment.obligation.status, "FULFILLED")
+        self.assertTrue(SystemAuditLog.objects.filter(
+            action="MINISTRY_ACK_UPDATED",
+            details__contains=receipt.receipt_number,
+        ).exists())
+
+    def test_ministry_cannot_update_receipt_for_another_ministry(self):
+        _, receipt = collect_payment(self.make_tender())
+
+        with self.assertRaises(WorkflowError) as raised:
+            update_ministry_status(
+                receipt_id=receipt.pk,
+                ministry_code="MCIT",
+                new_status="ACKNOWLEDGED",
+            )
+
+        self.assertEqual(raised.exception.code, "UNKNOWN_RECEIPT")
+        receipt.refresh_from_db()
+        self.assertEqual(receipt.ministry_ack_status, "DELIVERED")
 
 
 class RevenueCollectionAPITests(APITestCase):
