@@ -807,3 +807,93 @@ body {
     max-width: 100%;
   }
 }
+
+
+/* Accessibility and responsive refinements — Ncedo contribution */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 1000;
+  padding: 0.7rem 1rem;
+  color: #ffffff;
+  background: var(--sz-navy-900);
+  border: 2px solid var(--sz-gold-400);
+  border-radius: var(--sz-radius-md);
+  transform: translateY(-160%);
+  transition: transform 160ms ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--sz-gold-500);
+  outline-offset: 3px;
+}
+
+.layout-container:focus {
+  outline: none;
+}
+
+.alert-box[role="status"] {
+  position: relative;
+}
+
+@media (max-width: 760px) {
+  .top-national-bar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .inter-inst-pills {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .navbar-inner {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .main-navbar nav {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+
+  .nav-menu {
+    width: max-content;
+    min-width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .nav-menu a {
+    white-space: nowrap;
+  }
+
+  .layout-container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .footer-inner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-link {
+    transition: none;
+  }
+
+  .live-indicator-dot {
+    animation: none;
+  }
+}
