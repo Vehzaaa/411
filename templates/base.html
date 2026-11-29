@@ -10,12 +10,14 @@
 </head>
 <body>
 
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
   <div class="top-national-bar no-print">
     <div class="national-emblem-wrap">
-      <span class="live-indicator-dot"></span>
+      <span class="live-indicator-dot" aria-hidden="true"></span>
       <span>Kingdom of Eswatini &bull; Decentralised Public Service Delivery &bull; Phase II Revenue Takeover</span>
     </div>
-    <div class="inter-inst-pills">
+    <div class="inter-inst-pills" aria-label="Participating institutions">
       <span class="inst-pill eptc">EPTC Post Offices (16 Hubs)</span>
       <span class="inst-pill ers">ERS Revenue Service</span>
       <span class="inst-pill govt">Line Ministries</span>
@@ -24,50 +26,50 @@
 
   <header class="main-navbar no-print">
     <div class="navbar-inner">
-      <a href="{% url 'dashboard' %}" class="brand-link">
-        <div class="shield-badge">SZ</div>
+      <a href="{% url 'dashboard' %}" class="brand-link" aria-label="Eswatini Government Revenue home">
+        <div class="shield-badge" aria-hidden="true">SZ</div>
         <div class="brand-meta">
           <h1>Eswatini Government Revenue Collection</h1>
           <p>Inter-Institutional Portal &bull; EPTC Counters &amp; ERS Administration</p>
         </div>
       </a>
 
-      <nav>
+      <nav aria-label="Main navigation">
         <ul class="nav-menu">
           <li>
-            <a href="{% url 'dashboard' %}" class="nav-item-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <a href="{% url 'dashboard' %}" class="nav-item-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>
               Dashboard
             </a>
           </li>
           <li>
-            <a href="{% url 'post_office_counter' %}" class="nav-item-link {% if request.resolver_match.url_name == 'post_office_counter' %}active{% endif %}">
+            <a href="{% url 'post_office_counter' %}" class="nav-item-link {% if request.resolver_match.url_name == 'post_office_counter' %}active{% endif %}" {% if request.resolver_match.url_name == 'post_office_counter' %}aria-current="page"{% endif %}>
               Post Office Counter
               <span class="nav-badge-pill">POS</span>
             </a>
           </li>
           <li>
-            <a href="{% url 'citizen_portal' %}" class="nav-item-link {% if request.resolver_match.url_name == 'citizen_portal' %}active{% endif %}">
+            <a href="{% url 'citizen_portal' %}" class="nav-item-link {% if request.resolver_match.url_name == 'citizen_portal' %}active{% endif %}" {% if request.resolver_match.url_name == 'citizen_portal' %}aria-current="page"{% endif %}>
               Citizen Portal
             </a>
           </li>
           <li>
-            <a href="{% url 'ers_admin_portal' %}" class="nav-item-link {% if request.resolver_match.url_name == 'ers_admin_portal' %}active{% endif %}">
+            <a href="{% url 'ers_admin_portal' %}" class="nav-item-link {% if request.resolver_match.url_name == 'ers_admin_portal' %}active{% endif %}" {% if request.resolver_match.url_name == 'ers_admin_portal' %}aria-current="page"{% endif %}>
               ERS Admin
               <span class="nav-badge-pill">Proc 3.0</span>
             </a>
           </li>
           <li>
-            <a href="{% url 'ministry_gateway' %}" class="nav-item-link {% if request.resolver_match.url_name == 'ministry_gateway' %}active{% endif %}">
+            <a href="{% url 'ministry_gateway' %}" class="nav-item-link {% if request.resolver_match.url_name == 'ministry_gateway' %}active{% endif %}" {% if request.resolver_match.url_name == 'ministry_gateway' %}aria-current="page"{% endif %}>
               Ministry Gateway
             </a>
           </li>
           <li>
-            <a href="{% url 'dfd_level2' %}" class="nav-item-link {% if request.resolver_match.url_name == 'dfd_level2' %}active{% endif %}">
+            <a href="{% url 'dfd_level2' %}" class="nav-item-link {% if request.resolver_match.url_name == 'dfd_level2' %}active{% endif %}" {% if request.resolver_match.url_name == 'dfd_level2' %}aria-current="page"{% endif %}>
               System Architecture &amp; DFD
             </a>
           </li>
           <li>
-            <a href="{% url 'api_sandbox' %}" class="nav-item-link {% if request.resolver_match.url_name == 'api_sandbox' %}active{% endif %}">
+            <a href="{% url 'api_sandbox' %}" class="nav-item-link {% if request.resolver_match.url_name == 'api_sandbox' %}active{% endif %}" {% if request.resolver_match.url_name == 'api_sandbox' %}aria-current="page"{% endif %}>
               REST API
             </a>
           </li>
@@ -76,11 +78,11 @@
     </div>
   </header>
 
-  <main class="layout-container">
+  <main class="layout-container" id="main-content" tabindex="-1">
     {% if messages %}
-    <div class="alert-tray no-print">
+    <div class="alert-tray no-print" aria-label="Notifications">
       {% for message in messages %}
-      <div class="alert-box alert-{{ message.tags }}">
+      <div class="alert-box alert-{{ message.tags }}" role="status" aria-live="polite">
         <span>{{ message }}</span>
       </div>
       {% endfor %}
