@@ -86,6 +86,51 @@ For a new payment, send `branch_id`, `service_id`, `payer_name`, `payer_id_type`
 
 The payment rule is in `records/workflow.py` so the browser counter and REST API follow the same checks. Database writes for a payment and its receipt run as one unit. Money uses Python `Decimal` and Django decimal fields so cents are not calculated with binary floating-point numbers.
 
+
+## Workflow states and audit trail
+
+The demonstration uses these application states. They describe records in the local database; they are not confirmations from external institutions.
+
+| Record | State | Meaning in this prototype |
+| --- | --- | --- |
+| Payment obligation | `PENDING` | A PRN exists and has not been paid |
+| Payment obligation | `PAID` | A payment was accepted for the obligation |
+| Payment obligation | `FULFILLED` | The ministry screen marked the service as issued |
+| Payment obligation | `CANCELLED` | The request was cancelled |
+| Payment transaction | `ACCEPTED` | The shared workflow accepted the tender |
+| Payment transaction | `FLAGGED` / `FAILED` | Reserved transaction outcomes; rejected workflow attempts normally return an error before a transaction is saved |
+| Receipt | `DELIVERED` | The local workflow created the receipt and marked the notification as delivered |
+| Receipt | `ACKNOWLEDGED` | A ministry user recorded acknowledgement in the local demo |
+| Receipt | `SERVICE_ISSUED` | A ministry user marked the service as issued |
+| Reconciliation batch | `RECONCILED` | Accepted, unreconciled transactions were grouped into a batch |
+
+### Application audit records
+
+`records/models.py` defines `SystemAuditLog`. The shared workflow writes audit records for payment collection, ERS reconciliation and ministry status changes. Each record stores an actor label, role, action, timestamp, IP-address field and a details string. The current workflow does not build a cryptographic hash chain or guarantee that an administrator cannot edit database rows. Therefore, describe this as an application audit log, not tamper-proof evidence.
+
+The Git commit history is separate. Git records repository changes, commit authorship metadata and commit timestamps. Application audit rows record selected actions performed inside the running demonstration. Neither should be presented as a substitute for the other.
+
+### Reproducing the audit trail
+
+1. Create and pay a PRN from the citizen and counter pages.
+2. Open the ERS desk and reconcile the accepted transaction.
+3. Open the ministry gateway and mark the service as acknowledged or issued.
+4. Inspect the `SystemAuditLog` table through Django admin or the Django shell. Match the `details` values to the receipt, transaction or batch references.
+
+The workflow creates audit rows at these three points. Read `records/workflow.py` for the exact action names and data written.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| `No module named django` | Activate the virtual environment and run `python -m pip install -r requirements.txt`. |
+| Database tables are missing | Run `python manage.py migrate` from the directory containing `manage.py`. |
+| Demo catalogue is empty | Run `python manage.py seed_eswatini_data`. |
+| Port 8000 is already in use | Stop the other development server or run `python manage.py runserver 8001`. |
+| A page returns 404 | Check the browser route table above and ensure the development server is running from the project root. |
+| Changes do not appear | Save the file, refresh the browser, and check the terminal for template or Python errors. |
+
+
 ## Settings for a hosted environment
 
 The default settings are for a local classroom demonstration. Before hosting, set a private `DJANGO_SECRET_KEY`, set `DJANGO_DEBUG=false`, and provide the host names in `DJANGO_ALLOWED_HOSTS` as a comma-separated list. Django stops at startup when debug mode is off and the secret key is missing.
